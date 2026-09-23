@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "generatedAt": "2026-10-23",
+  "baseline": {
+    "migratedFrom": "2026今日精选：《金彩汇-用户注册-顺丰家居.md",
+    "contentFile": "docs/content/2026今日精选：《金彩汇-用户注册-顺丰家居.md",
+    "contentBytes": 19931,
+    "contentSha256": "637cbb9432c80fb12863c8025c997ec3481b764a499daa692f4fc5778432f890"
+  },
+  "requiredRootFiles": [
+    "README.md",
+    "CHANGELOG.md",
+    "package.json"
+  ],
+  "directories": [
+    {
+      "path": "docs/content",
+      "owns": "Imported and archived markdown content, preserved verbatim.",
+      "rule": "immutable-content",
+      "allowedExtensions": [".md"]
+    },
+    {
+      "path": "src",
+      "owns": "Zero-dependency ESM source modules and their type declarations.",
+      "rule": "implementation-only",
+      "allowedExtensions": [".mjs", ".d.ts"]
+    },
+    {
+      "path": "tests",
+      "owns": "node --test suites validating layout, config, and core logic.",
+      "rule": "test-suites",
+      "allowedExtensions": [".mjs", ".ts"]
+    },
+    {
+      "path": "config",
+      "owns": "Static manifests and machine-readable ownership rules.",
+      "rule": "declarative-config",
+      "allowedExtensions": [".json"]
+    },
+    {
+      "path": "scripts",
+      "owns": "Executable maintenance and verification entrypoints run via npm scripts.",
+      "rule": "cli-entrypoints",
+      "allowedExtensions": [".mjs"]
+    }
+  ]
+}
