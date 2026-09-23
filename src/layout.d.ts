@@ -28,3 +28,16 @@ export interface BaselineVerification {
   reason: string | null;
 }
 
+export interface LayoutReport {
+  ok: boolean;
+  checked: string[];
+  contentDocs: string[];
+  issues: string[];
+}
+
+export function resolveWithinRoot(rootDir: string, relativePath: string): string;
+export function loadOwnershipConfig(rootDir?: string): OwnershipConfig;
+export function listContentDocs(rootDir?: string): string[];
+export function verifyBaselineContent(rootDir?: string): BaselineVerification;
+export function checkLayout(rootDir?: string): LayoutReport;
+export function formatReport(report: LayoutReport, baseline?: BaselineVerification | null): string;
