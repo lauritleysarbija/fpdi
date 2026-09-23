@@ -20,3 +20,11 @@ export interface OwnershipConfig {
   directories: OwnershipRule[];
 }
 
+export interface BaselineVerification {
+  ok: boolean;
+  path: string;
+  bytes?: number;
+  checksum?: string;
+  reason: string | null;
+}
+
