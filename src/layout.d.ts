@@ -11,3 +11,12 @@ export interface BaselineInfo {
   contentBytes: number;
   contentSha256: string;
 }
+
+export interface OwnershipConfig {
+  version: number;
+  generatedAt?: string;
+  baseline: BaselineInfo;
+  requiredRootFiles: string[];
+  directories: OwnershipRule[];
+}
+
