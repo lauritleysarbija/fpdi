@@ -1,0 +1,14 @@
+{
+  "name": "fpdi-content-baseline",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Baseline layout and ownership conventions for the archived markdown content repository.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "check:layout": "node scripts/check-layout.mjs",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
