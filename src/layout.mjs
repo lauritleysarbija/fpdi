@@ -137,3 +137,23 @@ export function checkLayout(rootDir = DEFAULT_ROOT) {
 
   return { ok: issues.length === 0, checked, contentDocs: docs, issues };
 }
+
+/**
+ * Format a layout report for CLI output.
+ */
+export function formatReport(report, baseline) {
+  const lines = [
+    `Owned directories: ${report.checked.join(', ')}`,
+    `Content documents: ${report.contentDocs.length}`,
+  ];
+  for (const issue of report.issues) {
+    lines.push(`FAIL: ${issue}`);
+  }
+  if (baseline) {
+    lines.push(baseline.ok
+      ? `Baseline content verified: ${baseline.path} (${baseline.bytes} bytes)`
+      : `FAIL: baseline content ${baseline.reason}: ${baseline.path}`);
+  }
+  lines.push(report.ok && (!baseline || baseline.ok) ? 'OK: layout baseline is intact' : 'ERROR: layout baseline check failed');
+  return lines.join('\n');
+}
