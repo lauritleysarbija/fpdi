@@ -94,3 +94,46 @@ export function verifyBaselineContent(rootDir = DEFAULT_ROOT) {
 /**
  * Validate required directories, root files, and per-directory ownership extensions.
  */
+export function checkLayout(rootDir = DEFAULT_ROOT) {
+  const config = loadOwnershipConfig(rootDir);
+  const issues = [];
+  const checked = [];
+
+  for (const relFile of config.requiredRootFiles || []) {
+    const target = resolveWithinRoot(rootDir, relFile);
+    if (!existsSync(target) || !statSync(target).isFile()) {
+      issues.push(`Missing required root file: ${relFile}`);
+    }
+  }
+
+  for (const rule of config.directories) {
+    const dir = resolveWithinRoot(rootDir, rule.path);
+    checked.push(rule.path);
+    if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+      issues.push(`Missing owned directory: ${rule.path}`);
+      continue;
+    }
+    const entries = readdirSync(dir, { withFileTypes: true });
+    if (entries.length === 0) {
+      issues.push(`Owned directory has no files: ${rule.path}`);
+    }
+    const allowed = new Set(rule.allowedExtensions.map((ext) => ext.toLowerCase()));
+    for (const entry of entries) {
+      const rel = join(rule.path, entry.name);
+      const ext = entry.isDirectory() ? '' : extname(entry.name).toLowerCase();
+      const matches = entry.isDirectory()
+        ? allowed.has('/')
+        : allowed.has(ext) || (allowed.has('.d.ts') && entry.name.endsWith('.d.ts'));
+      if (!matches) {
+        issues.push(`File violates ownership rule for ${rule.path}: ${rel} (${entry.name})`);
+      }
+    }
+  }
+
+  const docs = listContentDocs(rootDir);
+  if (!docs.includes(basename(config.baseline.contentFile))) {
+    issues.push(`Baseline markdown not present in docs/content: ${basename(config.baseline.contentFile)}`);
+  }
+
+  return { ok: issues.length === 0, checked, contentDocs: docs, issues };
+}
