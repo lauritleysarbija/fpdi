@@ -60,3 +60,37 @@ export function loadOwnershipConfig(rootDir = DEFAULT_ROOT) {
 /**
  * Return sorted markdown filenames inside docs/content.
  */
+export function listContentDocs(rootDir = DEFAULT_ROOT) {
+  const dir = resolveWithinRoot(rootDir, 'docs/content');
+  if (!existsSync(dir) || !statSync(dir).isDirectory()) {
+    throw new Error('Missing docs/content directory');
+  }
+  return readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isFile() && extname(entry.name).toLowerCase() === '.md')
+    .map((entry) => entry.name)
+    .sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
+}
+
+/**
+ * Verify the migrated baseline markdown is byte-identical to the recorded checksum.
+ */
+export function verifyBaselineContent(rootDir = DEFAULT_ROOT) {
+  const config = loadOwnershipConfig(rootDir);
+  const relPath = config.baseline.contentFile;
+  if (typeof relPath !== 'string') {
+    throw new Error('Ownership manifest requires "baseline.contentFile"');
+  }
+  const target = resolveWithinRoot(rootDir, relPath);
+  if (!existsSync(target) || !statSync(target).isFile()) {
+    return { ok: false, path: relPath, reason: 'missing' };
+  }
+  const bytes = readFileSync(target);
+  const checksum = createHash('sha256').update(bytes).digest('hex');
+  const ok = checksum === config.baseline.contentSha256
+    && bytes.length === config.baseline.contentBytes;
+  return { ok, path: relPath, bytes: bytes.length, checksum, reason: ok ? null : 'checksum-mismatch' };
+}
+
+/**
+ * Validate required directories, root files, and per-directory ownership extensions.
+ */
