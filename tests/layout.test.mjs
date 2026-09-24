@@ -70,3 +70,55 @@ test('resolveWithinRoot rejects absolute paths and parent traversal', () => {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('loadOwnershipConfig reports missing or malformed manifests', () => {
+  const root = makeFixture();
+  try {
+    assert.throws(() => loadOwnershipConfig(root), /Missing ownership manifest/);
+    writeFileSync(join(root, 'config', 'ownership.json'), '{not json');
+    assert.throws(() => loadOwnershipConfig(root), /Invalid ownership manifest JSON/);
+    writeFileSync(join(root, 'config', 'ownership.json'), '{"version":0,"directories":[]}');
+    assert.throws(() => loadOwnershipConfig(root), /positive integer/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('checkLayout detects missing files and foreign extensions', () => {
+  const root = makeFixture();
+  try {
+    const content = 'hello baseline';
+    writeFileSync(join(root, 'docs/content/legacy.md'), content);
+    writeConfig(root, Buffer.byteLength(content), 'deadbeef');
+    assert.equal(checkLayout(root).ok, false);
+
+    writeFileSync(join(root, 'package.json'), '{}\n');
+    assert.equal(checkLayout(root).ok, true);
+    assert.deepEqual(listContentDocs(root), ['legacy.md']);
+
+    writeFileSync(join(root, 'src', 'notes.txt'), 'not allowed');
+    const broken = checkLayout(root);
+    assert.equal(broken.ok, false);
+    assert.ok(broken.issues.some((issue) => issue.includes('notes.txt')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('verifyBaselineContent detects missing and modified baseline files', () => {
+  const root = makeFixture();
+  try {
+    const content = 'immutable baseline content';
+    const checksum = '0'.repeat(64);
+    writeConfig(root, Buffer.byteLength(content), checksum);
+    assert.equal(verifyBaselineContent(root).reason, 'missing');
+
+    writeFileSync(join(root, 'docs/content/legacy.md'), content);
+    const mismatch = verifyBaselineContent(root);
+    assert.equal(mismatch.ok, false);
+    assert.equal(mismatch.reason, 'checksum-mismatch');
+    assert.match(formatReport(checkLayout(root), mismatch), /FAIL/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
