@@ -25,3 +25,25 @@ function makeFixture() {
   writeFileSync(join(root, 'scripts', 'check.mjs'), 'export {};\n');
   return root;
 }
+
+function writeConfig(root, contentBytes, checksum) {
+  const config = {
+    version: 1,
+    baseline: {
+      migratedFrom: 'legacy.md',
+      contentFile: 'docs/content/legacy.md',
+      contentBytes,
+      contentSha256: checksum,
+    },
+    requiredRootFiles: ['README.md', 'CHANGELOG.md', 'package.json'],
+    directories: [
+      { path: 'docs/content', owns: 'content', rule: 'immutable-content', allowedExtensions: ['.md'] },
+      { path: 'src', owns: 'source', rule: 'implementation-only', allowedExtensions: ['.mjs', '.d.ts'] },
+      { path: 'tests', owns: 'tests', rule: 'test-suites', allowedExtensions: ['.mjs'] },
+      { path: 'config', owns: 'config', rule: 'declarative-config', allowedExtensions: ['.json'] },
+      { path: 'scripts', owns: 'scripts', rule: 'cli-entrypoints', allowedExtensions: ['.mjs'] },
+    ],
+  };
+  writeFileSync(join(root, 'config', 'ownership.json'), JSON.stringify(config, null, 2));
+  return config;
+}
