@@ -47,3 +47,26 @@ function writeConfig(root, contentBytes, checksum) {
   writeFileSync(join(root, 'config', 'ownership.json'), JSON.stringify(config, null, 2));
   return config;
 }
+
+test('repository baseline layout and content checksum pass', () => {
+  const report = checkLayout();
+  assert.equal(report.ok, true, report.issues.join('\n'));
+  assert.deepEqual(report.checked, ['docs/content', 'src', 'tests', 'config', 'scripts']);
+  assert.ok(report.contentDocs.length >= 1);
+  const baseline = verifyBaselineContent();
+  assert.equal(baseline.ok, true);
+  assert.match(formatReport(report, baseline), /OK: layout baseline is intact/);
+});
+
+test('resolveWithinRoot rejects absolute paths and parent traversal', () => {
+  const root = makeFixture();
+  try {
+    assert.equal(resolveWithinRoot(root, 'docs/content'), join(root, 'docs/content'));
+    assert.throws(() => resolveWithinRoot(root, ''), TypeError);
+    assert.throws(() => resolveWithinRoot(root, '/etc/passwd'), RangeError);
+    assert.throws(() => resolveWithinRoot(root, '../outside'), RangeError);
+    assert.throws(() => resolveWithinRoot(root, 'docs/../../outside'), RangeError);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
