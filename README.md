@@ -14,3 +14,14 @@
 
 规则由 `config/ownership.json` 统一声明；根目录仅保留 `README.md`、`CHANGELOG.md` 与 `package.json` 等必要文件。归档内容仅作为历史资料保存，不代表对其中信息的推荐或背书。
 
+## 使用方式
+
+需要 Node.js >= 22（无第三方依赖）：
+
+```bash
+npm test            # 运行 tests/*.test.mjs 单元测试
+npm run check:layout # 校验目录归属、必需文件与基线内容 SHA-256
+```
+
+也可直接执行 `node scripts/check-layout.mjs`。校验失败时返回非零退出码并输出原因，例如缺失目录、非法扩展名或基线内容校验和不匹配。
+
