@@ -4,8 +4,11 @@
   "baseline": {
     "migratedFrom": "2026今日精选：《金彩汇-用户注册-顺丰家居.md",
     "contentFile": "docs/content/2026今日精选：《金彩汇-用户注册-顺丰家居.md",
-    "contentBytes": 19931,
-    "contentSha256": "637cbb9432c80fb12863c8025c997ec3481b764a499daa692f4fc5778432f890"
+    "contentBytes": 20221,
+    "contentSha256": "c7e6fb46a2c4943c1f1d2623786595eff553d97474d99b8da09ccdb7335bbbb0",
+    "bodyBytes": 19931,
+    "bodySha256": "637cbb9432c80fb12863c8025c997ec3481b764a499daa692f4fc5778432f890",
+    "frontMatterSchema": "config/content.schema.json"
   },
   "requiredRootFiles": [
     "README.md",
