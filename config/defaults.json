@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "generatedAt": "2026-10-28",
+  "frontMatter": {
+    "delimiter": "---",
+    "encoding": "utf8",
+    "lineEnding": "CRLF"
+  },
+  "fields": {
+    "status": "draft",
+    "source": "editorial",
+    "tags": ["uncategorized"]
+  },
+  "authoring": {
+    "dateFormat": "YYYY-MM-DD",
+    "timezone": "Asia/Shanghai",
+    "requiredFields": [
+      "slug",
+      "publishDate",
+      "title",
+      "source",
+      "campaign",
+      "brand",
+      "tags",
+      "status"
+    ],
+    "bodyMustRemainVerbatim": true
+  }
+}
