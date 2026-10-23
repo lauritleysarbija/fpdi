@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fpdi.local/schemas/content.schema.json",
+  "title": "FPDI curated content front matter",
+  "description": "Metadata contract for YAML-style front matter at the top of every markdown document in docs/content/. Body text is preserved verbatim and is not described by this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "slug",
+    "publishDate",
+    "title",
+    "source",
+    "campaign",
+    "brand",
+    "tags",
+    "status"
+  ],
+  "properties": {
+    "slug": {
+      "type": "string",
+      "description": "Canonical, globally unique lowercase kebab-case identifier for the entry. Independent of the filename.",
+      "minLength": 3,
+      "maxLength": 96,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "publishDate": {
+      "type": "string",
+      "description": "Calendar publication date in YYYY-MM-DD (Asia/Shanghai).",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "title": {
+      "type": "string",
+      "description": "Human-readable headline. Quote when it contains ':' or other YAML punctuation.",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "source": {
+      "type": "string",
+      "description": "Origin identifier, e.g. 'editorial', 'legacy-import', or a full source URL.",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "campaign": {
+      "type": "string",
+      "description": "Lowercase kebab-case campaign identifier used to group entries.",
+      "minLength": 2,
+      "maxLength": 96,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "brand": {
+      "type": "string",
+      "description": "Brand or platform name as written in the archived source.",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "tags": {
+      "type": "array",
+      "description": "Ordered, unique classification tags; letters, digits, underscores and hyphens only.",
+      "minItems": 1,
+      "maxItems": 10,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "pattern": "^[\\p{L}\\p{N}_-]+$"
+      }
+    },
+    "status": {
+      "type": "string",
+      "description": "Lifecycle state. Archived historical material is never published or endorsed.",
+      "enum": ["draft", "published", "archived", "quarantined"]
+    }
+  }
+}
