@@ -10,6 +10,9 @@ export interface BaselineInfo {
   contentFile: string;
   contentBytes: number;
   contentSha256: string;
+  bodyBytes?: number;
+  bodySha256?: string;
+  frontMatterSchema?: string;
 }
 
 export interface OwnershipConfig {
