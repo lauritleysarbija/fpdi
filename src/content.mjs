@@ -71,3 +71,75 @@ function unquote(value) {
   }
   return text;
 }
+
+function splitInlineList(text) {
+  const items = [];
+  let current = '';
+  let quote = null;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      current += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+    } else if (ch === ',') {
+      items.push(unquote(current));
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  if (quote) throw new Error('Unterminated quote in inline list');
+  if (current.trim() !== '') items.push(unquote(current));
+  return items;
+}
+
+/**
+ * Parse the restricted YAML front matter subset used for entry metadata.
+ * Supports scalar fields, inline arrays ([a, b]) and dash-prefixed block arrays.
+ */
+export function parseFrontMatter(text) {
+  const result = Object.create(null);
+  const lines = String(text).split(/\r?\n/);
+  let activeKey = null;
+
+  for (const line of lines) {
+    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
+
+    if (activeKey !== null) {
+      const item = ITEM_RE.exec(line);
+      if (!item) {
+        throw new Error(`Malformed list item for "${activeKey}": ${line}`);
+      }
+      result[activeKey].push(unquote(item[1]));
+      continue;
+    }
+
+    const match = KEY_RE.exec(line);
+    if (!match) {
+      throw new Error(`Malformed front matter line: ${line}`);
+    }
+    const [, key, rawValue] = match;
+    if (Object.hasOwn(result, key)) {
+      throw new Error(`Duplicate front matter key: ${key}`);
+    }
+    const value = (rawValue ?? '').trim();
+    if (value === '') {
+      result[key] = [];
+      activeKey = key;
+    } else if (value.startsWith('[') || value.endsWith(']')) {
+      if (!value.startsWith('[') || !value.endsWith(']')) {
+        throw new Error(`Malformed inline list for "${key}": ${value}`);
+      }
+      result[key] = splitInlineList(value.slice(1, -1));
+    } else {
+      result[key] = unquote(value);
+    }
+  }
+  if (activeKey !== null && result[activeKey].length === 0) {
+    throw new Error(`Empty list for "${activeKey}"`);
+  }
+  return { ...result };
+}
