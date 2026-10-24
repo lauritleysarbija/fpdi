@@ -4,6 +4,7 @@ import { checkLayout, formatReport, verifyBaselineContent } from '../src/layout.
 
 const report = checkLayout();
 const baseline = verifyBaselineContent();
+const content = checkContentDocs();
 console.log(formatReport(report, baseline));
 
 if (!report.ok || !baseline.ok) {
