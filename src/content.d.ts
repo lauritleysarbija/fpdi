@@ -57,3 +57,20 @@ export interface ContentDocEntry {
   bodyBytes: number;
 }
 
+export interface ContentCheckReport {
+  ok: boolean;
+  entries: ContentDocEntry[];
+  issues: string[];
+}
+
+export const FRONT_MATTER_DELIMITER: string;
+export const CONTENT_SCHEMA_PATH: string;
+export const CONTENT_DEFAULTS_PATH: string;
+
+export function splitFrontMatter(raw: Buffer | string): FrontMatterSplit;
+export function parseFrontMatter(text: string): FrontMatterMetadata;
+export function loadContentSchema(rootDir?: string): ContentSchema;
+export function loadContentDefaults(rootDir?: string): ContentDefaults;
+export function validateFrontMatter(metadata: FrontMatterMetadata, schema: ContentSchema): string[];
+export function checkContentDocs(rootDir?: string, filenames?: string[]): ContentCheckReport;
+export function hashBody(split: FrontMatterSplit): string;
