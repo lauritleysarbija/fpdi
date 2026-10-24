@@ -4,7 +4,7 @@ import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } 
 import { fileURLToPath } from 'node:url';
 import { hashBody, splitFrontMatter } from './content.mjs';
 
-const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OWNERSHIP_PATH = join('config', 'ownership.json');
 
 /**
