@@ -30,3 +30,20 @@ export interface ContentSchema {
   required: string[];
   properties: Record<string, SchemaProperty>;
 }
+
+export interface ContentDefaults {
+  version: number;
+  generatedAt?: string;
+  frontMatter: {
+    delimiter: string;
+    encoding: string;
+    lineEnding: string;
+  };
+  fields: Record<string, string | string[]>;
+  authoring: {
+    dateFormat: string;
+    timezone: string;
+    requiredFields: string[];
+    bodyMustRemainVerbatim: boolean;
+  };
+}
