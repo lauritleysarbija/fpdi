@@ -11,6 +11,6 @@ for (const issue of content.issues) {
   console.log(`FAIL: ${issue}`);
 }
 
-if (!report.ok || !baseline.ok) {
+if (!report.ok || !baseline.ok || !content.ok) {
   process.exitCode = 1;
 }
