@@ -28,6 +28,8 @@ export interface BaselineVerification {
   path: string;
   bytes?: number;
   checksum?: string;
+  bodyBytes?: number | null;
+  bodyChecksum?: string | null;
   reason: string | null;
 }
 
