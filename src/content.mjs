@@ -1,0 +1,73 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DEFAULT_ROOT, listContentDocs, resolveWithinRoot } from './layout.mjs';
+
+export const FRONT_MATTER_DELIMITER = '---';
+export const CONTENT_SCHEMA_PATH = join('config', 'content.schema.json');
+export const CONTENT_DEFAULTS_PATH = join('config', 'defaults.json');
+
+const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const KEY_RE = /^([A-Za-z][A-Za-z0-9_]*):(?:\s+(.*))?$/;
+const ITEM_RE = /^\s+-\s+(.+)$/;
+
+/**
+ * Split a markdown file into its front matter block and byte-identical body.
+ * Accepts CRLF and LF line endings; the body starts right after the closing delimiter.
+ */
+export function splitFrontMatter(raw) {
+  const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(String(raw), 'utf8');
+  if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+    throw new Error('Front matter cannot start with a UTF-8 BOM');
+  }
+  if (!buf.subarray(0, 3).equals(Buffer.from(FRONT_MATTER_DELIMITER))) {
+    return { hasFrontMatter: false, frontMatter: '', body: buf, frontMatterBytes: 0, bodyBytes: buf.length };
+  }
+
+  const firstEol = findLineEnding(buf, 3);
+  if (!firstEol) {
+    throw new Error('Malformed front matter: missing newline after opening delimiter');
+  }
+  const headerStart = firstEol.end;
+  let lineStart = headerStart;
+  while (lineStart < buf.length) {
+    const eol = findLineEnding(buf, lineStart);
+    const lineEnd = eol ? eol.start : buf.length;
+    if (buf.subarray(lineStart, lineEnd).equals(Buffer.from(FRONT_MATTER_DELIMITER))) {
+      const bodyStart = eol ? eol.end : buf.length;
+      return {
+        hasFrontMatter: true,
+        frontMatter: buf.subarray(headerStart, lineStart).toString('utf8'),
+        body: buf.subarray(bodyStart),
+        frontMatterBytes: bodyStart,
+        bodyBytes: buf.length - bodyStart,
+      };
+    }
+    if (!eol) break;
+    lineStart = eol.end;
+  }
+  throw new Error('Malformed front matter: missing closing delimiter "---"');
+}
+
+function findLineEnding(buf, from) {
+  for (let i = from; i < buf.length; i++) {
+    if (buf[i] === 0x0a) {
+      return { start: buf[i - 1] === 0x0d ? i - 1 : i, end: i + 1 };
+    }
+  }
+  return null;
+}
+
+function unquote(value) {
+  const text = value.trim();
+  if (text.length >= 2 && text[0] === '"' && text.at(-1) === '"') {
+    return text.slice(1, -1).replace(/\\(["\\])/g, '$1');
+  }
+  if (text.length >= 2 && text[0] === "'" && text.at(-1) === "'") {
+    return text.slice(1, -1).replace(/''/g, "'");
+  }
+  if (text.includes('"') || text.includes("'")) {
+    throw new Error(`Invalid quoted scalar: ${text}`);
+  }
+  return text;
+}
