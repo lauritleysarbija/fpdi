@@ -47,3 +47,13 @@ export interface ContentDefaults {
     bodyMustRemainVerbatim: boolean;
   };
 }
+
+export type FrontMatterMetadata = Record<string, string | string[]>;
+
+export interface ContentDocEntry {
+  path: string;
+  slug: string | null;
+  status: string | null;
+  bodyBytes: number;
+}
+
