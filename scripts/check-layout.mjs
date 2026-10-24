@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { checkContentDocs } from '../src/content.mjs';
 import { checkLayout, formatReport, verifyBaselineContent } from '../src/layout.mjs';
 
 const report = checkLayout();
