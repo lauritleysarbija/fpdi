@@ -19,3 +19,14 @@ export interface SchemaProperty {
   uniqueItems?: boolean;
   items?: SchemaProperty;
 }
+
+export interface ContentSchema {
+  $schema?: string;
+  $id?: string;
+  title?: string;
+  description?: string;
+  type: 'object';
+  additionalProperties?: boolean;
+  required: string[];
+  properties: Record<string, SchemaProperty>;
+}
