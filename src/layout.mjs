@@ -87,6 +87,24 @@ export function verifyBaselineContent(rootDir = DEFAULT_ROOT) {
   }
   const bytes = readFileSync(target);
   const checksum = createHash('sha256').update(bytes).digest('hex');
+  let bodyChecksum = null;
+  let bodyBytes = null;
+  let bodyOk = true;
+  if (config.baseline.bodySha256 || config.baseline.bodyBytes !== undefined) {
+    try {
+      const split = splitFrontMatter(bytes);
+      if (!split.hasFrontMatter) {
+        bodyOk = false;
+      } else {
+        bodyChecksum = hashBody(split);
+        bodyBytes = split.bodyBytes;
+        bodyOk = bodyChecksum === config.baseline.bodySha256
+          && (config.baseline.bodyBytes === undefined || bodyBytes === config.baseline.bodyBytes);
+      }
+    } catch {
+      bodyOk = false;
+    }
+  }
   const ok = checksum === config.baseline.contentSha256
     && bytes.length === config.baseline.contentBytes;
   return { ok, path: relPath, bytes: bytes.length, checksum, reason: ok ? null : 'checksum-mismatch' };
