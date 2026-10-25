@@ -106,8 +106,21 @@ export function verifyBaselineContent(rootDir = DEFAULT_ROOT) {
     }
   }
   const ok = checksum === config.baseline.contentSha256
-    && bytes.length === config.baseline.contentBytes;
-  return { ok, path: relPath, bytes: bytes.length, checksum, reason: ok ? null : 'checksum-mismatch' };
+    && bytes.length === config.baseline.contentBytes
+    && bodyOk;
+  const reason = ok ? null
+    : checksum !== config.baseline.contentSha256 || bytes.length !== config.baseline.contentBytes
+      ? 'checksum-mismatch'
+      : 'body-checksum-mismatch';
+  return {
+    ok,
+    path: relPath,
+    bytes: bytes.length,
+    checksum,
+    bodyBytes,
+    bodyChecksum,
+    reason,
+  };
 }
 
 /**
