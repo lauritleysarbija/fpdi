@@ -26,7 +26,7 @@
       "path": "src",
       "owns": "Zero-dependency ESM source modules and their type declarations.",
       "rule": "implementation-only",
-      "allowedExtensions": [".mjs", ".d.ts"]
+      "allowedExtensions": ["/", ".mjs", ".d.ts"]
     },
     {
       "path": "tests",
