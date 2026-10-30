@@ -45,3 +45,33 @@ export function normalizeFilenameStem(stem) {
  * Deterministic content ID derived from the normalized filename stem.
  * The same logical document always yields the same ID regardless of path or case.
  */
+export function computeContentId(normalizedStem, salt = '') {
+  if (typeof normalizedStem !== 'string' || normalizedStem.length === 0) {
+    throw new TypeError('A non-empty normalized stem is required');
+  }
+  const key = `${ID_NAMESPACE}:${normalizeFilenameStem(normalizedStem)}`;
+  return sha256Hex(salt ? `${key}:${salt}` : key);
+}
+
+/**
+ * Produce all filename-derived facts used by the ingestion pipeline.
+ */
+export function parseContentFilename(filename) {
+  const { stem, extension } = splitFilename(filename);
+  const normalizedStem = normalizeFilenameStem(stem);
+  if (normalizedStem.length === 0) {
+    throw new RangeError(`Filename has no usable characters: ${filename}`);
+  }
+  const slugInfo = slugBase(normalizedStem, { fallback: 'entry' });
+  const id = computeContentId(normalizedStem);
+  return {
+    filename,
+    stem,
+    extension,
+    normalizedStem,
+    id,
+    shortId: id.slice(0, 12),
+    asciiBase: slugInfo.base,
+    hasNonAscii: slugInfo.hasNonAscii,
+  };
+}
