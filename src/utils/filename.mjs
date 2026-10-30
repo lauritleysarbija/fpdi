@@ -75,3 +75,25 @@ export function parseContentFilename(filename) {
     hasNonAscii: slugInfo.hasNonAscii,
   };
 }
+
+export function isMarkdownFilename(filename) {
+  try {
+    return splitFilename(filename).extension === CONTENT_EXTENSION;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Validate that a bare filename is a markdown document with a usable stem.
+ */
+export function assertMarkdownFilename(filename) {
+  const parsed = splitFilename(filename);
+  if (parsed.extension !== CONTENT_EXTENSION) {
+    throw new RangeError(`Expected a ${CONTENT_EXTENSION} file: ${filename}`);
+  }
+  if (normalizeFilenameStem(parsed.stem).length === 0) {
+    throw new RangeError(`Filename has no usable characters: ${filename}`);
+  }
+  return parsed;
+}
