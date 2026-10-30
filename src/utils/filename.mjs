@@ -24,3 +24,24 @@ export function splitFilename(filename) {
   }
   return { filename, stem, extension };
 }
+
+/**
+ * Normalize a filename stem while preserving Unicode (including Chinese) letters.
+ * Fullwidth punctuation, brackets and whitespace become single ASCII separators.
+ */
+export function normalizeFilenameStem(stem) {
+  if (typeof stem !== 'string' || stem.length === 0) {
+    throw new TypeError('Filename stem must be a non-empty string');
+  }
+  const folded = normalizeText(stem);
+  return folded
+    .replace(SEPARATOR_CHARS, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/**
+ * Deterministic content ID derived from the normalized filename stem.
+ * The same logical document always yields the same ID regardless of path or case.
+ */
