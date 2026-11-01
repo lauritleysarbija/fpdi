@@ -51,3 +51,18 @@ export function splitFrontMatter(raw) {
   }
   throw new Error('Malformed front matter: missing closing delimiter "---"');
 }
+
+function unquote(value) {
+  const text = value.trim();
+  if (text.length >= 2 && text[0] === '"' && text.at(-1) === '"') {
+    return text.slice(1, -1).replace(/\\(["\\])/g, '$1');
+  }
+  if (text.length >= 2 && text[0] === "'" && text.at(-1) === "'") {
+    return text.slice(1, -1).replace(/''/g, "'");
+  }
+  if (text.includes('"') || text.includes("'")) {
+    throw new Error(`Invalid quoted scalar: ${text}`);
+  }
+  return text;
+}
+
