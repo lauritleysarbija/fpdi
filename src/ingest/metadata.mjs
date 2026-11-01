@@ -66,3 +66,31 @@ function unquote(value) {
   return text;
 }
 
+function splitInlineList(text) {
+  const items = [];
+  let current = '';
+  let quote = null;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      current += ch;
+    } else if (ch === '"' || ch === "'") {
+      quote = ch;
+      current += ch;
+    } else if (ch === ',') {
+      items.push(unquote(current));
+      current = '';
+    } else {
+      current += ch;
+    }
+  }
+  if (quote) throw new Error('Unterminated quote in inline list');
+  if (current.trim() !== '') items.push(unquote(current));
+  return items;
+}
+
+/**
+ * Parse the restricted YAML front matter subset used for entry metadata.
+ * Supports scalar fields, inline arrays ([a, b]) and dash-prefixed block arrays.
+ */
