@@ -144,3 +144,42 @@ export function parseFrontMatter(text) {
 export function hashBody(split) {
   return sha256Hex(split.body);
 }
+
+/**
+ * Parse raw markdown bytes into front matter metadata plus body integrity facts.
+ * Structural errors are returned as issues rather than thrown so callers can
+ * aggregate them across a batch of documents.
+ */
+export function parseEntryMetadata(raw) {
+  try {
+    const split = splitFrontMatter(raw);
+    if (!split.hasFrontMatter) {
+      return {
+        ok: false,
+        metadata: null,
+        body: split.body,
+        bodyBytes: split.bodyBytes,
+        bodySha256: sha256Hex(split.body),
+        issues: ['missing front matter delimited by "---"'],
+      };
+    }
+    const metadata = parseFrontMatter(split.frontMatter);
+    return {
+      ok: true,
+      metadata,
+      body: split.body,
+      bodyBytes: split.bodyBytes,
+      bodySha256: hashBody(split),
+      issues: [],
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      metadata: null,
+      body: null,
+      bodyBytes: 0,
+      bodySha256: null,
+      issues: [error.message],
+    };
+  }
+}
