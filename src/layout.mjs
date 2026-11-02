@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { hashBody, splitFrontMatter } from './content.mjs';
+import { basename, extname, join } from 'node:path';
+import { hashBody, splitFrontMatter } from './ingest/metadata.mjs';
+import { resolveWithinRoot } from './utils/paths.mjs';
+import { DEFAULT_ROOT } from './utils/paths.mjs';
 
 export const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OWNERSHIP_PATH = join('config', 'ownership.json');
