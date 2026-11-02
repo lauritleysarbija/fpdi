@@ -94,3 +94,53 @@ function splitInlineList(text) {
  * Parse the restricted YAML front matter subset used for entry metadata.
  * Supports scalar fields, inline arrays ([a, b]) and dash-prefixed block arrays.
  */
+export function parseFrontMatter(text) {
+  const result = Object.create(null);
+  const lines = String(text).split(/\r?\n/);
+  let activeKey = null;
+
+  for (const line of lines) {
+    if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
+
+    if (activeKey !== null) {
+      const item = ITEM_RE.exec(line);
+      if (!item) {
+        throw new Error(`Malformed list item for "${activeKey}": ${line}`);
+      }
+      result[activeKey].push(unquote(item[1]));
+      continue;
+    }
+
+    const match = KEY_RE.exec(line);
+    if (!match) {
+      throw new Error(`Malformed front matter line: ${line}`);
+    }
+    const [, key, rawValue] = match;
+    if (Object.hasOwn(result, key)) {
+      throw new Error(`Duplicate front matter key: ${key}`);
+    }
+    const value = (rawValue ?? '').trim();
+    if (value === '') {
+      result[key] = [];
+      activeKey = key;
+    } else if (value.startsWith('[') || value.endsWith(']')) {
+      if (!value.startsWith('[') || !value.endsWith(']')) {
+        throw new Error(`Malformed inline list for "${key}": ${value}`);
+      }
+      result[key] = splitInlineList(value.slice(1, -1));
+    } else {
+      result[key] = unquote(value);
+    }
+  }
+  if (activeKey !== null && result[activeKey].length === 0) {
+    throw new Error(`Empty list for "${activeKey}"`);
+  }
+  return { ...result };
+}
+
+/**
+ * SHA-256 hex digest of the byte-identical body following front matter.
+ */
+export function hashBody(split) {
+  return sha256Hex(split.body);
+}
