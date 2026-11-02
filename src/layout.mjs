@@ -5,7 +5,7 @@ import { hashBody, splitFrontMatter } from './ingest/metadata.mjs';
 import { resolveWithinRoot } from './utils/paths.mjs';
 import { DEFAULT_ROOT } from './utils/paths.mjs';
 
-export const DEFAULT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export { DEFAULT_ROOT, resolveWithinRoot };
 const OWNERSHIP_PATH = join('config', 'ownership.json');
 
 /**
