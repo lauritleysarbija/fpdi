@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-14",
+  "encoding": {
+    "default": "utf8",
+    "allowed": ["utf8"],
+    "rejectBom": true,
+    "rejectNullBytes": true
+  },
+  "limits": {
+    "maxFileBytes": 2097152,
+    "minBodyBytes": 1,
+    "maxBodyBytes": 1048576,
+    "maxFrontMatterBytes": 16384,
+    "maxFieldLength": 200,
+    "maxTags": 10
+  },
+  "dates": {
+    "minYear": 1900,
+    "maxYear": 2100
+  },
+  "modes": {
+    "strict": {
+      "failFast": true,
+      "collectWarnings": false
+    },
+    "lenient": {
+      "failFast": false,
+      "collectWarnings": true
+    }
+  },
+  "hints": {
+    "MISSING_FRONT_MATTER": "Start the document with a '---' delimiter, add the required metadata lines, and close with '---'.",
+    "MALFORMED_FRONT_MATTER": "Use 'key: value' lines, quote values containing punctuation, and ensure a closing '---' delimiter.",
+    "MISSING_REQUIRED_METADATA": "Add the missing field to the front matter using config/content.schema.json as the contract.",
+    "INVALID_FIELD": "Correct the field value so it matches the type, pattern, length and enum constraints in config/content.schema.json.",
+    "UNEXPECTED_FIELD": "Remove the unknown field or extend config/content.schema.json if the field is intentionally part of the contract.",
+    "INVALID_DATE": "Use a real calendar date in YYYY-MM-DD format within the configured year range.",
+    "DUPLICATE_SLUG": "Assign a globally unique kebab-case 'slug' value in front matter.",
+    "DUPLICATE_ID": "Rename the markdown file so its normalized stem produces a unique content ID.",
+    "EMPTY_CONTENT": "Add non-whitespace body content after the front matter without changing archived baseline files.",
+    "OVERSIZED_CONTENT": "Split or shorten the document so it stays within the byte limits in config/validation.json.",
+    "UNSUPPORTED_ENCODING": "Re-encode the document as UTF-8 without a BOM or NUL bytes.",
+    "INVALID_FILENAME": "Use a bare .md filename with a usable stem and no path separators.",
+    "MISSING_FILE": "Restore the missing file or remove the stale descriptor."
+  }
+}
