@@ -75,3 +75,40 @@ function frontMatter(overrides = {}) {
     `${key}: ${Array.isArray(value) ? `[${value.join(', ')}]` : `"${value}"`}`);
   return `---\r\n${lines.join('\r\n')}\r\n---\r\n`;
 }
+
+test('shared text utilities fold fullwidth, diacritics and whitespace deterministically', () => {
+  assert.equal(foldFullWidth('ＡＢＣ１２３　：'), 'ABC123 :');
+  assert.equal(stripDiacritics('Café'), 'Cafe');
+  assert.equal(normalizeText('  金彩汇　注册 ：  ABC  '), '金彩汇 注册 : ABC');
+  assert.equal(hasNonAscii('金彩汇'), true);
+  assert.equal(hasNonAscii('ＡＢＣ１２３'), false);
+  assert.deepEqual(slugBase('金彩汇-用户注册-2026'), {
+    base: '2026', truncated: true, hasNonAscii: true, tokens: ['2026'],
+  });
+  assert.equal(slugBase('Hello, World! 2026').base, 'hello-world-2026');
+  assert.equal(sha256Hex('abc'), sha256Hex(Buffer.from('abc')));
+  assert.equal(shortHash('abc', 8), sha256Hex('abc').slice(0, 8));
+  assert.throws(() => shortHash('abc', 0), RangeError);
+  assert.throws(() => slugBase('abc', { maxLength: 2 }), RangeError);
+  assert.throws(() => normalizeText(null), TypeError);
+});
+
+test('filename normalization preserves Chinese text and produces stable IDs', () => {
+  const info = parseContentFilename(LEGACY_FILENAME);
+  assert.equal(info.extension, '.md');
+  assert.equal(info.stem, '2026今日精选：《金彩汇-用户注册-顺丰家居');
+  assert.equal(info.normalizedStem, '2026今日精选 金彩汇 用户注册 顺丰家居');
+  assert.equal(info.hasNonAscii, true);
+  assert.equal(info.id, computeContentId(info.normalizedStem));
+  assert.match(info.id, /^[0-9a-f]{64}$/);
+  assert.equal(info.shortId, info.id.slice(0, 12));
+  assert.equal(info.asciiBase, '2026');
+  assert.equal(parseContentFilename(LEGACY_FILENAME).id, info.id);
+  assert.equal(isMarkdownFilename('文件.MD'), true);
+  assert.equal(isMarkdownFilename('notes.txt'), false);
+  assert.throws(() => splitFilename('../escape.md'), RangeError);
+  assert.throws(() => assertMarkdownFilename('notes.txt'), RangeError);
+  assert.throws(() => normalizeFilenameStem(''), TypeError);
+  assert.equal(normalizeFilename(LEGACY_FILENAME).id, info.id);
+  assert.equal(buildFilenameMap([{ filename: LEGACY_FILENAME, filenameInfo: info }]).byId.get(info.id).id, info.id);
+});
