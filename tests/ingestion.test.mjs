@@ -173,3 +173,32 @@ test('discovery and index building handle the Chinese baseline and duplicates', 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('indexDocuments validates schema issues and resolves duplicate slugs and IDs', () => {
+  const schema = loadContentSchema();
+  const good = frontMatter({ slug: 'first-entry' });
+  const collision = frontMatter({ slug: 'first-entry', title: 'Second entry' });
+  const invalid = frontMatter({ slug: 'BAD_SLUG', publishDate: '2026-02-30', status: 'unknown', tags: [] });
+
+  const result = indexDocuments([
+    { filename: 'first.md', raw: `${good}body` },
+    { filename: 'second.md', raw: `${collision}body` },
+    { filename: 'broken.md', raw: `${invalid}body` },
+    { filename: 'first.md', raw: `${good}body` },
+    { filename: '../escape.md', raw: 'body' },
+  ], schema);
+
+  assert.equal(result.ok, false);
+  assert.equal(result.entries.length, 3);
+  assert.equal(result.bySlug.has('first-entry'), true);
+  assert.equal(result.bySlug.has('first-entry-2'), true);
+  assert.ok(result.issues.some((issue) => issue.includes('duplicate normalized filename ID')));
+  assert.ok(result.issues.some((issue) => issue.includes('not a valid calendar date')));
+  assert.ok(result.issues.some((issue) => issue.includes('Filename must be a bare file name')));
+  assert.deepEqual(
+    validateFrontMatter({ slug: 'ok' }, schema).some((issue) => issue.includes('Missing required field')),
+    true,
+  );
+  assert.throws(() => createEntry({ id: 'short', slug: 'ok' }), TypeError);
+  assert.throws(() => indexDocuments('not-an-array'), TypeError);
+});
