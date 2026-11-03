@@ -112,3 +112,64 @@ test('filename normalization preserves Chinese text and produces stable IDs', ()
   assert.equal(normalizeFilename(LEGACY_FILENAME).id, info.id);
   assert.equal(buildFilenameMap([{ filename: LEGACY_FILENAME, filenameInfo: info }]).byId.get(info.id).id, info.id);
 });
+
+test('metadata parsing handles CRLF, inline lists and errors without throwing', () => {
+  const raw = `${frontMatter()}body line\r\n`;
+  const split = splitFrontMatter(raw);
+  assert.equal(split.hasFrontMatter, true);
+  assert.equal(split.body.toString('utf8'), 'body line\r\n');
+  assert.deepEqual(parseFrontMatter(split.frontMatter).tags, ['legacy-import', 'curated']);
+  const parsed = parseEntryMetadata(Buffer.from(raw));
+  assert.equal(parsed.ok, true);
+  assert.equal(parsed.bodyBytes, Buffer.byteLength('body line\r\n'));
+  assert.equal(parsed.bodySha256, sha256Hex('body line\r\n'));
+  assert.deepEqual(parsed.issues, []);
+
+  assert.equal(parseEntryMetadata('no front matter').issues[0], 'missing front matter delimited by "---"');
+  assert.throws(() => splitFrontMatter(Buffer.from([0xef, 0xbb, 0xbf, 0x2d, 0x2d, 0x2d])), /BOM/);
+  assert.throws(() => parseFrontMatter('slug: a\nslug: b'), /Duplicate/);
+  assert.throws(() => parseFrontMatter('tags: [a, "unclosed]'), /Unterminated quote/);
+  assert.match(parseEntryMetadata('---\r\nslug: x\r\n').issues[0], /closing delimiter/);
+});
+
+test('slug generation and resolution are deterministic and collision-safe', () => {
+  assert.equal(generateSlug('Hello World 2026'), 'hello-world-2026');
+  assert.equal(generateSlug('Hello World 2026'), generateSlug('hello  world 2026'));
+  const chineseSlug = generateSlug(LEGACY_FILENAME);
+  assert.equal(isValidSlug(chineseSlug), true);
+  assert.equal(chineseSlug, generateSlug(LEGACY_FILENAME));
+  assert.equal(isValidSlug('index'), false);
+  assert.equal(isValidSlug('Bad_Slug'), false);
+
+  const taken = new Set(['sample-entry']);
+  assert.equal(resolveSlug({ metadata: { slug: 'sample-entry' } }, taken), 'sample-entry-2');
+  assert.equal(resolveSlug({ metadata: {}, filenameInfo: parseContentFilename(LEGACY_FILENAME) }, new Set()), chineseSlug);
+  assert.equal(resolveSlug({ metadata: {}, filenameInfo: parseContentFilename(' Untitled .md'), bodySha256: 'abc' }), 'entry');
+});
+
+test('discovery and index building handle the Chinese baseline and duplicates', () => {
+  const root = makeFixture();
+  try {
+    const raw = `${frontMatter({ slug: 'jincaihui-user-registration-2026-09-24' })}正文内容`;
+    writeFileSync(join(root, LEGACY_PATH), raw);
+    const discovery = discoverContentFiles(root);
+    assert.equal(discovery.files.length, 1);
+    assert.deepEqual(discovery.issues, []);
+    assert.equal(readContentFile(discovery.files[0]).toString('utf8'), raw);
+    assert.equal(discovery.files[0].absolutePath, resolveWithinRoot(root, LEGACY_PATH));
+
+    const schema = loadContentSchema(root);
+    const index = buildContentIndex(root, { schema });
+    assert.equal(index.ok, true, index.issues.join('\n'));
+    assert.equal(index.entries.length, 1);
+    const entry = index.bySlug.get('jincaihui-user-registration-2026-09-24');
+    assert.equal(entry.filename, LEGACY_FILENAME);
+    assert.equal(entry.status, 'archived');
+    assert.equal(entry.id, parseContentFilename(LEGACY_FILENAME).id);
+    assert.equal(entry.bodySha256, sha256Hex('正文内容'));
+    assert.deepEqual(createEntry({ ...entry, metadata: null }).tags, ['legacy-import', 'curated']);
+    assert.equal(checkContentDocs(root).ok, true);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
