@@ -54,3 +54,20 @@ export class ContentValidationError extends Error {
   };
   format(): string;
 }
+
+export class MissingMetadataError extends ContentValidationError {
+  constructor(init?: { path?: string | null; field?: string | null; hint?: string | null; details?: DiagnosticDetails | null });
+}
+
+export class InvalidDateError extends ContentValidationError {
+  constructor(init?: { path?: string | null; field?: string; value?: string | null; hint?: string | null; details?: DiagnosticDetails | null });
+}
+
+export class DuplicateSlugError extends ContentValidationError {
+  constructor(init?: { path?: string | null; slug?: string; existingPath?: string | null; hint?: string | null; details?: DiagnosticDetails | null });
+}
+
+export class DuplicateIdError extends ContentValidationError {
+  constructor(init?: { path?: string | null; existingPath?: string | null; hint?: string | null; details?: DiagnosticDetails | null });
+}
+
