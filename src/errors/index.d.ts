@@ -34,3 +34,23 @@ export interface DiagnosticInit {
   cause?: unknown;
 }
 
+export class ContentValidationError extends Error {
+  constructor(init: DiagnosticInit);
+  readonly code: DiagnosticCode;
+  readonly path: string | null;
+  readonly field: string | null;
+  readonly hint: string;
+  readonly severity: DiagnosticSeverity;
+  readonly details: DiagnosticDetails | null;
+  toJSON(): {
+    name: string;
+    code: DiagnosticCode;
+    path: string | null;
+    field: string | null;
+    message: string;
+    hint: string;
+    severity: DiagnosticSeverity;
+    details: DiagnosticDetails | null;
+  };
+  format(): string;
+}
