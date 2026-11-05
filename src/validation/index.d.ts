@@ -45,3 +45,13 @@ export interface DiagnosticCollector {
   add(value: unknown): ContentValidationError;
   throwIfFailed(): void;
 }
+
+export function createDiagnosticCollector(options?: { mode?: ValidationMode; config?: ValidationConfig }): DiagnosticCollector;
+export function toBuffer(raw: Buffer | Uint8Array | string): Buffer;
+export function validateEncoding(raw: Buffer | Uint8Array | string, options?: { path?: string | null; config?: ValidationConfig; field?: string }): ContentValidationError | null;
+export function validateBody(split: FrontMatterSplit, options?: { path?: string | null; config?: ValidationConfig }): ContentValidationError[];
+export function isValidCalendarDate(value: string, config?: ValidationConfig): boolean;
+export function mapSchemaIssues(issues: string[], options?: { path?: string | null; config?: ValidationConfig }): ContentValidationError[];
+export function validateMetadata(metadata: FrontMatterMetadata | null, schema: unknown, options?: { path?: string | null; config?: ValidationConfig; issues?: string[] }): ContentValidationError[];
+
+export type { DiagnosticInit };
