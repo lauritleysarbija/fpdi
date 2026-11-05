@@ -91,6 +91,8 @@ export function validateFrontMatter(metadata, schema) {
   for (const required of schema.required) {
     if (!Object.hasOwn(metadata, required)) {
       issues.push(`Missing required field: ${required}`);
+    } else if (metadata[required] === '' || (Array.isArray(metadata[required]) && metadata[required].length === 0)) {
+      issues.push(`Missing required field: ${required}`);
     }
   }
   for (const [key, value] of Object.entries(metadata)) {
