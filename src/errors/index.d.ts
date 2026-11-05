@@ -71,3 +71,22 @@ export class DuplicateIdError extends ContentValidationError {
   constructor(init?: { path?: string | null; existingPath?: string | null; hint?: string | null; details?: DiagnosticDetails | null });
 }
 
+export class EmptyContentError extends ContentValidationError {
+  constructor(init?: { path?: string | null; field?: string; hint?: string | null; details?: DiagnosticDetails | null });
+}
+
+export class OversizedContentError extends ContentValidationError {
+  constructor(init?: { path?: string | null; field?: string; size?: number; limit?: number; hint?: string | null; details?: DiagnosticDetails | null });
+}
+
+export class UnsupportedEncodingError extends ContentValidationError {
+  constructor(init?: { path?: string | null; reason?: string; hint?: string | null; details?: DiagnosticDetails | null });
+}
+
+export class MalformedFrontMatterError extends ContentValidationError {
+  constructor(init?: { path?: string | null; reason?: string; field?: string | null; hint?: string | null; details?: DiagnosticDetails | null });
+}
+
+export function isValidationError(value: unknown): value is ContentValidationError;
+export function toDiagnostic(value: unknown, defaults?: Partial<DiagnosticInit>): ContentValidationError;
+export function formatDiagnostic(value: unknown): string;
