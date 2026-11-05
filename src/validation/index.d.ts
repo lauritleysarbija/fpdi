@@ -29,3 +29,19 @@ export interface ValidationConfig {
   };
   hints: Partial<Record<DiagnosticCode, string>>;
 }
+
+export type ValidationMode = 'strict' | 'lenient';
+
+export function loadValidationConfig(rootDir?: string): ValidationConfig;
+export function resolveValidationMode(options?: { mode?: ValidationMode }): ValidationMode;
+
+export interface DiagnosticCollector {
+  readonly mode: ValidationMode;
+  readonly config: ValidationConfig;
+  readonly diagnostics: ContentValidationError[];
+  readonly issues: string[];
+  readonly warnings: ContentValidationError[];
+  readonly ok: boolean;
+  add(value: unknown): ContentValidationError;
+  throwIfFailed(): void;
+}
