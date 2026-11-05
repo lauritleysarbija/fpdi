@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DEFAULT_ROOT, resolveWithinRoot } from '../utils/paths.mjs';
+import { ContentValidationError, DIAGNOSTIC_CODES, InvalidDateError, MissingMetadataError } from '../errors/index.mjs';
 
 export const CONTENT_SCHEMA_PATH = join('config', 'content.schema.json');
 export const CONTENT_DEFAULTS_PATH = join('config', 'defaults.json');
