@@ -100,6 +100,10 @@ export function validateFrontMatter(metadata, schema) {
       issues.push(`Unexpected field: ${key}`);
       continue;
     }
+    if (value === null || value === undefined) {
+      issues.push(`Field "${key}" must not be null or undefined`);
+      continue;
+    }
     const def = properties[key];
     if (!def) continue;
 
