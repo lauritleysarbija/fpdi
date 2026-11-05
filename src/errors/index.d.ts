@@ -16,3 +16,21 @@ export const DIAGNOSTIC_CODES: Readonly<{
 
 export type DiagnosticCode = keyof typeof DIAGNOSTIC_CODES;
 export type DiagnosticSeverity = 'error' | 'warning';
+
+export const DEFAULT_HINTS: Readonly<Record<DiagnosticCode, string>>;
+
+export interface DiagnosticDetails {
+  [key: string]: unknown;
+}
+
+export interface DiagnosticInit {
+  code: DiagnosticCode;
+  message: string;
+  path?: string | null;
+  field?: string | null;
+  hint?: string | null;
+  severity?: DiagnosticSeverity;
+  details?: DiagnosticDetails | null;
+  cause?: unknown;
+}
+
