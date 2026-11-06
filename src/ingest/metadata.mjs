@@ -72,7 +72,11 @@ export function splitFrontMatter(raw) {
 function unquote(value, field = null) {
   const text = value.trim();
   if (text.length >= 2 && text[0] === '"' && text.at(-1) === '"') {
-    return text.slice(1, -1).replace(/\\(["\\])/g, '$1');
+    const inner = text.slice(1, -1);
+    if (/\\(?!["\\])/.test(inner)) {
+      throw frontMatterError(`invalid escape sequence in "${field ?? 'value'}"`, { field });
+    }
+    return inner.replace(/\\(["\\])/g, '$1');
   }
   if (text.length >= 2 && text[0] === "'" && text.at(-1) === "'") {
     return text.slice(1, -1).replace(/''/g, "'");
