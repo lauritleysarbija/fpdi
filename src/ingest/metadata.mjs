@@ -69,7 +69,7 @@ export function splitFrontMatter(raw) {
   throw frontMatterError('missing closing delimiter "---"');
 }
 
-function unquote(value) {
+function unquote(value, field = null) {
   const text = value.trim();
   if (text.length >= 2 && text[0] === '"' && text.at(-1) === '"') {
     return text.slice(1, -1).replace(/\\(["\\])/g, '$1');
