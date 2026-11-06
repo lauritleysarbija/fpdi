@@ -1,4 +1,5 @@
 import { sha256Hex } from '../utils/text.mjs';
+import { ContentValidationError, DIAGNOSTIC_CODES, EmptyContentError, MalformedFrontMatterError, UnsupportedEncodingError } from '../errors/index.mjs';
 
 export const FRONT_MATTER_DELIMITER = '---';
 
