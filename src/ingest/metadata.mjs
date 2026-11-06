@@ -103,7 +103,7 @@ function splitInlineList(text) {
       quote = ch;
       current += ch;
     } else if (ch === ',') {
-      items.push(unquote(current));
+      items.push(unquote(current, 'tags'));
       current = '';
     } else {
       current += ch;
