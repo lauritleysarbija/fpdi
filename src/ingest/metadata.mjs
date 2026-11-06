@@ -85,7 +85,7 @@ function unquote(value, field = null) {
     throw frontMatterError(`unterminated quote in "${field ?? 'value'}"`, { field });
   }
   if (text.includes('"') || text.includes("'")) {
-    throw new Error(`Invalid quoted scalar: ${text}`);
+    throw frontMatterError(`invalid quoted scalar: ${text}`, { field });
   }
   return text;
 }
