@@ -81,6 +81,9 @@ function unquote(value, field = null) {
   if (text.length >= 2 && text[0] === "'" && text.at(-1) === "'") {
     return text.slice(1, -1).replace(/''/g, "'");
   }
+  if ((text[0] === '"' && !text.endsWith('"')) || (text[0] === "'" && !text.endsWith("'"))) {
+    throw frontMatterError(`unterminated quote in "${field ?? 'value'}"`, { field });
+  }
   if (text.includes('"') || text.includes("'")) {
     throw new Error(`Invalid quoted scalar: ${text}`);
   }
