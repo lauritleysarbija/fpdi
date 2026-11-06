@@ -26,7 +26,19 @@ function findLineEnding(buf, from) {
 export function splitFrontMatter(raw) {
   const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(String(raw), 'utf8');
   if (buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
-    throw new Error('Front matter cannot start with a UTF-8 BOM');
+    throw new UnsupportedEncodingError({ reason: 'UTF-8 BOM is not permitted', field: 'encoding' });
+  }
+  if (buf.includes(0)) {
+    throw new UnsupportedEncodingError({ reason: 'NUL byte in document', field: 'encoding' });
+  }
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(buf);
+  } catch (error) {
+    throw new UnsupportedEncodingError({
+      reason: `invalid UTF-8 sequence: ${error.message}`,
+      field: 'encoding',
+      cause: error,
+    });
   }
   if (!buf.subarray(0, 3).equals(Buffer.from(FRONT_MATTER_DELIMITER))) {
     return { hasFrontMatter: false, frontMatter: '', body: buf, frontMatterBytes: 0, bodyBytes: buf.length };
