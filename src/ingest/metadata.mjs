@@ -109,8 +109,8 @@ function splitInlineList(text) {
       current += ch;
     }
   }
-  if (quote) throw new Error('Unterminated quote in inline list');
-  if (current.trim() !== '') items.push(unquote(current));
+  if (quote) throw frontMatterError('unterminated quote in inline list', { field: 'tags' });
+  if (current.trim() !== '') items.push(unquote(current, 'tags'));
   return items;
 }
 
