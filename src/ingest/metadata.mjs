@@ -3,6 +3,10 @@ import { ContentValidationError, DIAGNOSTIC_CODES, EmptyContentError, MalformedF
 
 export const FRONT_MATTER_DELIMITER = '---';
 
+function frontMatterError(reason, { field = null, cause } = {}) {
+  return new MalformedFrontMatterError({ reason, field, cause });
+}
+
 const KEY_RE = /^([A-Za-z][A-Za-z0-9_]*):(?:\s+(.*))?$/;
 const ITEM_RE = /^\s+-\s+(.+)$/;
 
