@@ -46,7 +46,7 @@ export function splitFrontMatter(raw) {
 
   const firstEol = findLineEnding(buf, 3);
   if (!firstEol) {
-    throw new Error('Malformed front matter: missing newline after opening delimiter');
+    throw frontMatterError('missing newline after opening delimiter');
   }
   const headerStart = firstEol.end;
   let lineStart = headerStart;
