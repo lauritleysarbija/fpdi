@@ -66,7 +66,7 @@ export function splitFrontMatter(raw) {
     if (!eol) break;
     lineStart = eol.end;
   }
-  throw new Error('Malformed front matter: missing closing delimiter "---"');
+  throw frontMatterError('missing closing delimiter "---"');
 }
 
 function unquote(value) {
