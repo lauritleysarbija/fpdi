@@ -137,7 +137,10 @@ export function parseFrontMatter(text) {
 
     const match = KEY_RE.exec(line);
     if (!match) {
-      throw new Error(`Malformed front matter line: ${line}`);
+      if (/^[^:]+:/.test(line)) {
+        throw frontMatterError(`invalid key name: ${line}`, { field: line.slice(0, line.indexOf(':')).trim() });
+      }
+      throw frontMatterError(`malformed line: ${line}`);
     }
     const [, key, rawValue] = match;
     if (Object.hasOwn(result, key)) {
