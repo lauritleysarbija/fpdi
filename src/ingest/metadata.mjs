@@ -144,7 +144,7 @@ export function parseFrontMatter(text) {
     }
     const [, key, rawValue] = match;
     if (Object.hasOwn(result, key)) {
-      throw new Error(`Duplicate front matter key: ${key}`);
+      throw frontMatterError(`duplicate key: ${key}`, { field: key });
     }
     const value = (rawValue ?? '').trim();
     if (value === '') {
