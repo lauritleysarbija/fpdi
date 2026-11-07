@@ -187,7 +187,12 @@ export function parseEntryMetadata(raw) {
         body: split.body,
         bodyBytes: split.bodyBytes,
         bodySha256: sha256Hex(split.body),
-        issues: ['missing front matter delimited by "---"'],
+        issues: [],
+        diagnostics: [new ContentValidationError({
+          code: DIAGNOSTIC_CODES.MISSING_FRONT_MATTER,
+          message: 'missing front matter delimited by "---"',
+          field: 'frontMatter',
+        })],
       };
     }
     const metadata = parseFrontMatter(split.frontMatter);
