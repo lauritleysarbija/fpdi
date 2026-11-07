@@ -206,6 +206,13 @@ export function parseEntryMetadata(raw) {
       diagnostics: [],
     };
   } catch (error) {
+    const diagnostic = error instanceof ContentValidationError
+      ? error
+      : new ContentValidationError({
+        code: DIAGNOSTIC_CODES.MALFORMED_FRONT_MATTER,
+        message: error.message,
+        cause: error,
+      });
     return {
       ok: false,
       metadata: null,
