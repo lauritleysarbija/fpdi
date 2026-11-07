@@ -203,6 +203,7 @@ export function parseEntryMetadata(raw) {
       bodyBytes: split.bodyBytes,
       bodySha256: hashBody(split),
       issues: [],
+      diagnostics: [],
     };
   } catch (error) {
     return {
