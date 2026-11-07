@@ -160,7 +160,7 @@ export function parseFrontMatter(text) {
     }
   }
   if (activeKey !== null && result[activeKey].length === 0) {
-    throw new Error(`Empty list for "${activeKey}"`);
+    throw frontMatterError(`empty list for "${activeKey}"`, { field: activeKey });
   }
   return { ...result };
 }
