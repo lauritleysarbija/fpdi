@@ -131,7 +131,7 @@ export function parseFrontMatter(text) {
       if (!item) {
         throw frontMatterError(`malformed list item for "${activeKey}": ${line}`, { field: activeKey });
       }
-      result[activeKey].push(unquote(item[1]));
+      result[activeKey].push(unquote(item[1], activeKey));
       continue;
     }
 
