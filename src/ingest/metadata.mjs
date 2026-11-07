@@ -152,7 +152,7 @@ export function parseFrontMatter(text) {
       activeKey = key;
     } else if (value.startsWith('[') || value.endsWith(']')) {
       if (!value.startsWith('[') || !value.endsWith(']')) {
-        throw new Error(`Malformed inline list for "${key}": ${value}`);
+        throw frontMatterError(`malformed inline list for "${key}": ${value}`, { field: key });
       }
       result[key] = splitInlineList(value.slice(1, -1));
     } else {
