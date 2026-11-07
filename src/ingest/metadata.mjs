@@ -156,7 +156,7 @@ export function parseFrontMatter(text) {
       }
       result[key] = splitInlineList(value.slice(1, -1));
     } else {
-      result[key] = unquote(value);
+      result[key] = unquote(value, key);
     }
   }
   if (activeKey !== null && result[activeKey].length === 0) {
