@@ -37,3 +37,47 @@ export const DEFAULT_HINTS = Object.freeze({
   [DIAGNOSTIC_CODES.INVALID_FILENAME]: 'Use a bare .md filename with no path separators.',
   [DIAGNOSTIC_CODES.MISSING_FILE]: 'Restore the missing file or remove the stale descriptor.',
 });
+
+/**
+ * Base structured error thrown in strict mode and collected in lenient mode.
+ */
+export class ContentValidationError extends Error {
+  constructor({
+    code,
+    message,
+    path = null,
+    field = null,
+    hint = null,
+    severity = 'error',
+    details = null,
+    cause,
+  }) {
+    super(message, cause === undefined ? undefined : { cause });
+    this.name = new.target.name;
+    this.code = code;
+    this.path = path;
+    this.field = field;
+    this.hint = hint ?? DEFAULT_HINTS[code] ?? 'Review the document against config/validation.json and config/content.schema.json.';
+    this.severity = severity;
+    this.details = details;
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      code: this.code,
+      path: this.path,
+      field: this.field,
+      message: this.message,
+      hint: this.hint,
+      severity: this.severity,
+      details: this.details,
+    };
+  }
+
+  format() {
+    const location = this.path ?? '<in-memory>';
+    const scope = this.field ? `${location} [${this.field}]` : location;
+    return `${scope}: ${this.message} (${this.code}) — Hint: ${this.hint}`;
+  }
+}
