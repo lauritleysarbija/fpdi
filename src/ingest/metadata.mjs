@@ -219,7 +219,8 @@ export function parseEntryMetadata(raw) {
       body: null,
       bodyBytes: 0,
       bodySha256: null,
-      issues: [error.message],
+      issues: [diagnostic.message],
+      diagnostics: [diagnostic],
     };
   }
 }
