@@ -121,3 +121,42 @@ export class DuplicateSlugError extends ContentValidationError {
   }
 }
 
+export class DuplicateIdError extends ContentValidationError {
+  constructor({ path, existingPath, hint, details } = {}) {
+    super({
+      code: DIAGNOSTIC_CODES.DUPLICATE_ID,
+      message: `duplicate normalized filename ID with ${existingPath}`,
+      path,
+      field: 'filename',
+      hint,
+      details: { ...details, existingPath },
+    });
+  }
+}
+
+export class EmptyContentError extends ContentValidationError {
+  constructor({ path, field = 'body', hint, details } = {}) {
+    super({
+      code: DIAGNOSTIC_CODES.EMPTY_CONTENT,
+      message: field === 'body' ? 'Markdown body is empty or whitespace-only' : 'Markdown document is empty',
+      path,
+      field,
+      hint,
+      details,
+    });
+  }
+}
+
+export class OversizedContentError extends ContentValidationError {
+  constructor({ path, field, size, limit, hint, details } = {}) {
+    super({
+      code: DIAGNOSTIC_CODES.OVERSIZED_CONTENT,
+      message: `${field ?? 'document'} exceeds the ${limit} byte limit (${size} bytes)`,
+      path,
+      field,
+      hint,
+      details: { ...details, size, limit },
+    });
+  }
+}
+
