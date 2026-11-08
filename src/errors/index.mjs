@@ -160,3 +160,46 @@ export class OversizedContentError extends ContentValidationError {
   }
 }
 
+export class UnsupportedEncodingError extends ContentValidationError {
+  constructor({ path, reason, hint, details } = {}) {
+    super({
+      code: DIAGNOSTIC_CODES.UNSUPPORTED_ENCODING,
+      message: `Unsupported encoding: ${reason}`,
+      path,
+      field: 'encoding',
+      hint,
+      details,
+    });
+  }
+}
+
+export class MalformedFrontMatterError extends ContentValidationError {
+  constructor({ path, reason, field = null, hint, details } = {}) {
+    super({
+      code: DIAGNOSTIC_CODES.MALFORMED_FRONT_MATTER,
+      message: `Malformed front matter: ${reason}`,
+      path,
+      field,
+      hint,
+      details,
+    });
+  }
+}
+
+export function isValidationError(value) {
+  return value instanceof ContentValidationError;
+}
+
+export function toDiagnostic(value, defaults = {}) {
+  if (value instanceof ContentValidationError) return value;
+  return new ContentValidationError({
+    code: DIAGNOSTIC_CODES.INVALID_FIELD,
+    message: value instanceof Error ? value.message : String(value),
+    ...defaults,
+    cause: value instanceof Error ? value : undefined,
+  });
+}
+
+export function formatDiagnostic(value) {
+  return isValidationError(value) ? value.format() : toDiagnostic(value).format();
+}
