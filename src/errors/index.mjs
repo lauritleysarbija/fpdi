@@ -81,3 +81,43 @@ export class ContentValidationError extends Error {
     return `${scope}: ${this.message} (${this.code}) — Hint: ${this.hint}`;
   }
 }
+
+export class MissingMetadataError extends ContentValidationError {
+  constructor({ path, field, hint, details } = {}) {
+    super({
+      code: DIAGNOSTIC_CODES.MISSING_REQUIRED_METADATA,
+      message: `Missing required field: ${field ?? 'unknown'}`,
+      path,
+      field,
+      hint,
+      details,
+    });
+  }
+}
+
+export class InvalidDateError extends ContentValidationError {
+  constructor({ path, field = 'publishDate', value, hint, details } = {}) {
+    super({
+      code: DIAGNOSTIC_CODES.INVALID_DATE,
+      message: `Field "${field}" is not a valid calendar date: ${value ?? ''}`,
+      path,
+      field,
+      hint,
+      details: { ...details, value },
+    });
+  }
+}
+
+export class DuplicateSlugError extends ContentValidationError {
+  constructor({ path, slug, existingPath, hint, details } = {}) {
+    super({
+      code: DIAGNOSTIC_CODES.DUPLICATE_SLUG,
+      message: `duplicate slug "${slug}" (already used by ${existingPath})`,
+      path,
+      field: 'slug',
+      hint,
+      details: { ...details, slug, existingPath },
+    });
+  }
+}
+
