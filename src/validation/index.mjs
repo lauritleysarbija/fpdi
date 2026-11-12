@@ -106,3 +106,51 @@ export function createDiagnosticCollector({ mode = 'lenient', config = loadValid
   };
 }
 
+export function toBuffer(raw) {
+  if (Buffer.isBuffer(raw)) return raw;
+  if (raw instanceof Uint8Array) return Buffer.from(raw);
+  if (typeof raw === 'string') return Buffer.from(raw, 'utf8');
+  throw new TypeError('Document content must be a Buffer, Uint8Array or string');
+}
+
+/**
+ * Verify UTF-8 encoding, absence of BOM/NUL bytes, and file-level byte limits.
+ */
+export function validateEncoding(raw, { path = null, config = loadValidationConfig(), field = 'body' } = {}) {
+  const buf = toBuffer(raw);
+  const encoding = config.encoding ?? {};
+  if (encoding.rejectBom !== false && buf.length >= 3 && buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
+    return new UnsupportedEncodingError({ path, reason: 'UTF-8 BOM is not permitted', hint: config.hints?.[DIAGNOSTIC_CODES.UNSUPPORTED_ENCODING] });
+  }
+  if (encoding.rejectNullBytes !== false && buf.includes(0)) {
+    return new UnsupportedEncodingError({ path, reason: 'NUL byte in document', hint: config.hints?.[DIAGNOSTIC_CODES.UNSUPPORTED_ENCODING] });
+  }
+  if (!(encoding.allowed ?? ['utf8']).includes('utf8')) {
+    return new UnsupportedEncodingError({ path, reason: 'only UTF-8 is supported', hint: config.hints?.[DIAGNOSTIC_CODES.UNSUPPORTED_ENCODING] });
+  }
+  try {
+    UTF8_DECODER.decode(buf);
+  } catch (error) {
+    return new UnsupportedEncodingError({
+      path,
+      reason: `invalid UTF-8 sequence: ${error.message}`,
+      hint: config.hints?.[DIAGNOSTIC_CODES.UNSUPPORTED_ENCODING],
+      cause: error,
+    });
+  }
+  const max = config.limits.maxFileBytes;
+  if (max > 0 && buf.length > max) {
+    return new OversizedContentError({
+      path,
+      field,
+      size: buf.length,
+      limit: max,
+      hint: config.hints?.[DIAGNOSTIC_CODES.OVERSIZED_CONTENT],
+    });
+  }
+  return null;
+}
+
+/**
+ * Validate front matter and body byte boundaries of a split document.
+ */
