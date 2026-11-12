@@ -55,3 +55,54 @@ export function resolveValidationMode(options = {}) {
   }
   return mode;
 }
+
+/**
+ * Create a diagnostic sink: fail-fast in strict mode, collect warnings in lenient mode.
+ */
+export function createDiagnosticCollector({ mode = 'lenient', config = loadValidationConfig() } = {}) {
+  const resolvedMode = resolveValidationMode({ mode });
+  const diagnostics = [];
+  const issues = [];
+  const warnings = [];
+
+  function add(value) {
+    const base = value instanceof ContentValidationError ? value : toDiagnostic(value);
+    const hint = config.hints?.[base.code] ?? base.hint;
+    const diagnostic = new ContentValidationError({
+      code: base.code,
+      message: base.message,
+      path: base.path,
+      field: base.field,
+      hint,
+      severity: resolvedMode === 'strict' ? 'error' : base.severity,
+      details: base.details,
+      cause: base.cause,
+    });
+    const formatted = diagnostic.format();
+    diagnostics.push(diagnostic);
+    issues.push(formatted);
+    warnings.push(diagnostic);
+    if (resolvedMode === 'strict') {
+      throw diagnostic;
+    }
+    return diagnostic;
+  }
+
+  return {
+    mode: resolvedMode,
+    config,
+    diagnostics,
+    issues,
+    warnings,
+    add,
+    get ok() {
+      return diagnostics.length === 0;
+    },
+    throwIfFailed() {
+      if (diagnostics.length > 0) {
+        throw diagnostics[0];
+      }
+    },
+  };
+}
+
