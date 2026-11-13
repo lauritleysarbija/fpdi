@@ -154,3 +154,54 @@ export function validateEncoding(raw, { path = null, config = loadValidationConf
 /**
  * Validate front matter and body byte boundaries of a split document.
  */
+export function validateBody(split, { path = null, config = loadValidationConfig() } = {}) {
+  const diagnostics = [];
+  const limits = config.limits;
+  if (limits.maxFrontMatterBytes > 0 && split.frontMatterBytes > limits.maxFrontMatterBytes) {
+    diagnostics.push(new OversizedContentError({
+      path,
+      field: 'frontMatter',
+      size: split.frontMatterBytes,
+      limit: limits.maxFrontMatterBytes,
+      hint: config.hints?.[DIAGNOSTIC_CODES.OVERSIZED_CONTENT],
+    }));
+  }
+  if (limits.maxBodyBytes > 0 && split.bodyBytes > limits.maxBodyBytes) {
+    diagnostics.push(new OversizedContentError({
+      path,
+      field: 'body',
+      size: split.bodyBytes,
+      limit: limits.maxBodyBytes,
+      hint: config.hints?.[DIAGNOSTIC_CODES.OVERSIZED_CONTENT],
+    }));
+  }
+  if (split.bodyBytes < limits.minBodyBytes || split.body.toString('utf8').trim().length === 0) {
+    diagnostics.push(new EmptyContentError({
+      path,
+      field: 'body',
+      hint: config.hints?.[DIAGNOSTIC_CODES.EMPTY_CONTENT],
+    }));
+  }
+  return diagnostics;
+}
+
+/**
+ * Check calendar validity and configured year range for a YYYY-MM-DD value.
+ */
+export function isValidCalendarDate(value, config = loadValidationConfig()) {
+  const match = DATE_RE.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const dates = config.dates ?? {};
+  const minYear = dates.minYear ?? 1900;
+  const maxYear = dates.maxYear ?? 2100;
+  if (year < minYear || year > maxYear || month < 1 || month > 12 || day < 1 || day > 31) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+}
+
+/**
+ * Translate string schema issues into structured diagnostics with field and hint.
+ */
