@@ -205,3 +205,71 @@ export function isValidCalendarDate(value, config = loadValidationConfig()) {
 /**
  * Translate string schema issues into structured diagnostics with field and hint.
  */
+export function mapSchemaIssues(issues, { path = null, config = loadValidationConfig() } = {}) {
+  const hints = config.hints ?? DEFAULT_HINTS;
+  return issues.map((issue) => {
+    const missing = /^Missing required field: (.+)$/.exec(issue);
+    if (missing) {
+      return new MissingMetadataError({
+        path,
+        field: missing[1],
+        hint: hints[DIAGNOSTIC_CODES.MISSING_REQUIRED_METADATA],
+      });
+    }
+    const unexpected = /^Unexpected field: (.+)$/.exec(issue);
+    if (unexpected) {
+      return new ContentValidationError({
+        code: DIAGNOSTIC_CODES.UNEXPECTED_FIELD,
+        message: issue,
+        path,
+        field: unexpected[1],
+        hint: hints[DIAGNOSTIC_CODES.UNEXPECTED_FIELD],
+      });
+    }
+    const date = /^Field "([^"]+)" is not a valid calendar date: (.+)$/.exec(issue);
+    if (date) {
+      return new InvalidDateError({
+        path,
+        field: date[1],
+        value: date[2],
+        hint: hints[DIAGNOSTIC_CODES.INVALID_DATE],
+      });
+    }
+    const field = /^Field "([^"]+)"/.exec(issue);
+    return new ContentValidationError({
+      code: DIAGNOSTIC_CODES.INVALID_FIELD,
+      message: issue,
+      path,
+      field: field?.[1] ?? null,
+      hint: hints[DIAGNOSTIC_CODES.INVALID_FIELD],
+    });
+  });
+}
+
+/**
+ * Validate metadata against the schema and configured date range in one pass.
+ */
+export function validateMetadata(metadata, schema, { path = null, config = loadValidationConfig(), issues = null } = {}) {
+  const schemaIssues = issues ?? (schema ? validateFrontMatter(metadata, schema) : []);
+  const diagnostics = mapSchemaIssues(schemaIssues, { path, config });
+  const dates = config.dates ?? {};
+  const minYear = dates.minYear ?? 1900;
+  const maxYear = dates.maxYear ?? 2100;
+  if (metadata && typeof metadata === 'object' && typeof metadata.publishDate === 'string') {
+    const match = DATE_RE.exec(metadata.publishDate);
+    const hasDateIssue = diagnostics.some((d) => d.field === 'publishDate' && d.code === DIAGNOSTIC_CODES.INVALID_DATE);
+    if (match && !hasDateIssue) {
+      const year = Number(match[1]);
+      if (year < minYear || year > maxYear || !isValidCalendarDate(metadata.publishDate, config)) {
+        diagnostics.push(new InvalidDateError({
+          path,
+          field: 'publishDate',
+          value: metadata.publishDate,
+          hint: config.hints?.[DIAGNOSTIC_CODES.INVALID_DATE],
+          details: { minYear, maxYear },
+        }));
+      }
+    }
+  }
+  return diagnostics;
+}
