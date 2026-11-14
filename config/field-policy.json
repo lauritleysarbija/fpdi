@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "generatedAt": "2026-11-26",
+  "description": "Field exposure and registration-token redaction policy applied before curated entries reach downstream consumers.",
+  "excludedFields": [
+    "path",
+    "filename",
+    "normalizedStem",
+    "source",
+    "bodySha256",
+    "body"
+  ],
+  "maskedFields": [
+    "title",
+    "slug",
+    "campaign",
+    "brand",
+    "tags"
+  ],
+  "mask": "[REDACTED]",
+  "sensitiveTokens": [
+    "用户注册",
+    "点击注册",
+    "点击进入注册",
+    "点击开户",
+    "注册链接",
+    "开户链接",
+    "注册",
+    "开户",
+    "user-registration",
+    "registration",
+    "register",
+    "sign-up",
+    "signup",
+    "referral",
+    "affiliate",
+    "88jx.cc",
+    "88ry.vip",
+    "88ry.cc"
+  ],
+  "summary": {
+    "maxTitleLength": 120,
+    "maxTags": 10,
+    "maxBrands": 3
+  }
+}
