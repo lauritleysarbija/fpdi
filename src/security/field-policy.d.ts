@@ -14,3 +14,12 @@ export interface NormalizedFieldPolicy {
   readonly summary: Readonly<FieldPolicySummary>;
   readonly pattern: RegExp | null;
 }
+
+export function loadFieldPolicy(rootDir?: string): NormalizedFieldPolicy;
+export function normalizeFieldPolicy(policy: unknown): NormalizedFieldPolicy;
+export function containsSensitiveToken(value: string, policy: NormalizedFieldPolicy | unknown): boolean;
+export function maskSensitiveText(value: string, policy: NormalizedFieldPolicy | unknown): string;
+export function applyFieldPolicy(entry: Record<string, unknown>, policy: NormalizedFieldPolicy | unknown): {
+  summary: Record<string, unknown>;
+  masked: boolean;
+};
