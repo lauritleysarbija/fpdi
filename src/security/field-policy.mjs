@@ -71,3 +71,24 @@ export function normalizeFieldPolicy(policy) {
     pattern,
   });
 }
+
+/**
+ * Load config/field-policy.json from the repository (or an explicit root directory).
+ */
+export function loadFieldPolicy(rootDir = DEFAULT_ROOT) {
+  const target = resolveWithinRoot(rootDir, FIELD_POLICY_PATH);
+  if (!existsSync(target)) {
+    throw new Error(`Missing field policy: ${FIELD_POLICY_PATH}`);
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(readFileSync(target, 'utf8'));
+  } catch (error) {
+    throw new Error(`Invalid field policy JSON: ${error.message}`, { cause: error });
+  }
+  return normalizeFieldPolicy(parsed);
+}
+
+/**
+ * Report whether a string contains any configured sensitive token.
+ */
