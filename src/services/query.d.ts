@@ -30,3 +30,17 @@ export interface QueryResult<T = unknown> {
   items: T[];
 }
 
+export interface EntrySummaryFacet {
+  brands: string[];
+  campaigns: string[];
+  tags: string[];
+}
+
+export interface RenderedEntrySummaryResult {
+  total: number;
+  offset: number;
+  limit: number;
+  items: EntrySummary[];
+  facets: EntrySummaryFacet;
+}
+
