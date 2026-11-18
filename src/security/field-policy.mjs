@@ -132,3 +132,33 @@ function maskValue(value, policy) {
   }
   return { value, masked: false };
 }
+
+/**
+ * Return a redacted, allow-listed view of an entry without mutating the source object.
+ * Excluded fields are dropped entirely; masked fields have sensitive tokens replaced.
+ */
+export function applyFieldPolicy(entry, policy) {
+  if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+    throw new TypeError('Expected an entry object for field policy application');
+  }
+  const normalized = normalizeFieldPolicy(policy);
+  if (typeof entry.id !== 'string' || entry.id.length === 0) {
+    throw new TypeError('Entry requires a non-empty string "id"');
+  }
+  const excluded = new Set(normalized.excludedFields);
+  const maskedFields = new Set(normalized.maskedFields);
+  const safe = Object.create(null);
+  let masked = false;
+
+  for (const key of Object.keys(entry)) {
+    if (excluded.has(key)) continue;
+    if (maskedFields.has(key)) {
+      const result = maskValue(entry[key], normalized);
+      safe[key] = result.value;
+      masked = masked || result.masked;
+    } else {
+      safe[key] = entry[key];
+    }
+  }
+  return { summary: { ...safe }, masked };
+}
