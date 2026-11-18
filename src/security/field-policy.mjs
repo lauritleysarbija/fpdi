@@ -22,3 +22,52 @@ function assertStringArray(value, name) {
  * Validate a declarative field policy and compile case-insensitive literal token matchers.
  * Literal tokens (rather than arbitrary user regexes) avoid catastrophic backtracking.
  */
+export function normalizeFieldPolicy(policy) {
+  if (!policy || typeof policy !== 'object' || Array.isArray(policy)) {
+    throw new TypeError('Field policy must be an object');
+  }
+  const excludedFields = assertStringArray(policy.excludedFields ?? [], 'excludedFields');
+  const maskedFields = assertStringArray(policy.maskedFields ?? [], 'maskedFields');
+  const tokens = assertStringArray(policy.sensitiveTokens ?? [], 'sensitiveTokens');
+  if (tokens.length > MAX_TOKENS) {
+    throw new RangeError(`Field policy allows at most ${MAX_TOKENS} sensitive tokens`);
+  }
+  if (tokens.some((token) => token.length > MAX_TOKEN_LENGTH)) {
+    throw new RangeError(`Field policy token exceeds ${MAX_TOKEN_LENGTH} characters`);
+  }
+  if (typeof policy.mask !== 'string' || policy.mask.length === 0 || policy.mask.length > 64) {
+    throw new TypeError('Field policy "mask" must be a non-empty string of at most 64 characters');
+  }
+  const overlap = excludedFields.filter((field) => maskedFields.includes(field));
+  if (overlap.length > 0) {
+    throw new TypeError(`Field policy cannot both exclude and mask: ${overlap.join(', ')}`);
+  }
+  const summary = policy.summary ?? {};
+  if (typeof summary !== 'object' || summary === null || Array.isArray(summary)) {
+    throw new TypeError('Field policy "summary" must be an object');
+  }
+  for (const key of ['maxTitleLength', 'maxTags', 'maxBrands']) {
+    if (summary[key] !== undefined && (!Number.isInteger(summary[key]) || summary[key] < 1)) {
+      throw new RangeError(`Field policy summary."${key}" must be a positive integer`);
+    }
+  }
+  // Longest tokens first so "用户注册" is redacted before "注册".
+  const sortedTokens = [...tokens].sort((a, b) => b.length - a.length || a.localeCompare(b, 'en'));
+  const pattern = sortedTokens.length > 0
+    ? new RegExp(sortedTokens.map(escapeRegExp).join('|'), 'giu')
+    : null;
+  return Object.freeze({
+    version: Number.isInteger(policy.version) ? policy.version : 1,
+    generatedAt: typeof policy.generatedAt === 'string' ? policy.generatedAt : null,
+    excludedFields: Object.freeze(excludedFields),
+    maskedFields: Object.freeze(maskedFields),
+    sensitiveTokens: Object.freeze(sortedTokens),
+    mask: policy.mask,
+    summary: Object.freeze({
+      maxTitleLength: summary.maxTitleLength ?? 120,
+      maxTags: summary.maxTags ?? 10,
+      maxBrands: summary.maxBrands ?? 3,
+    }),
+    pattern,
+  });
+}
