@@ -44,3 +44,24 @@ export interface RenderedEntrySummaryResult {
   facets: EntrySummaryFacet;
 }
 
+export interface EntrySummary {
+  id: string;
+  shortId?: string;
+  slug?: string;
+  status?: string | null;
+  publishDate?: string | null;
+  title?: string | null;
+  campaign?: string | null;
+  brand?: string | null;
+  tags?: string[];
+  masked: boolean;
+}
+
+export interface RenderOptions {
+  policy?: unknown;
+  maxSummaryBytes?: number;
+}
+
+export const DEFAULT_QUERY_LIMIT: number;
+export const ENTRY_SUMMARY_FIELDS: readonly string[];
+
