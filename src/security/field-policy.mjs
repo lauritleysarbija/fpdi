@@ -92,3 +92,43 @@ export function loadFieldPolicy(rootDir = DEFAULT_ROOT) {
 /**
  * Report whether a string contains any configured sensitive token.
  */
+export function containsSensitiveToken(value, policy) {
+  if (typeof value !== 'string') {
+    throw new TypeError('Expected a string when checking sensitive tokens');
+  }
+  const normalized = normalizeFieldPolicy(policy);
+  if (!normalized.pattern) return false;
+  normalized.pattern.lastIndex = 0;
+  return normalized.pattern.test(value);
+}
+
+/**
+ * Replace every configured sensitive token in a string with the policy mask.
+ */
+export function maskSensitiveText(value, policy) {
+  if (typeof value !== 'string') {
+    throw new TypeError('Expected a string when masking sensitive text');
+  }
+  const normalized = normalizeFieldPolicy(policy);
+  if (!normalized.pattern) return value;
+  normalized.pattern.lastIndex = 0;
+  return value.replace(normalized.pattern, normalized.mask);
+}
+
+function maskValue(value, policy) {
+  if (typeof value === 'string') {
+    const masked = maskSensitiveText(value, policy);
+    return { value: masked, masked: masked !== value };
+  }
+  if (Array.isArray(value)) {
+    let masked = false;
+    const items = value.map((item) => {
+      if (typeof item !== 'string') return item;
+      const result = maskValue(item, policy);
+      masked = masked || result.masked;
+      return result.value;
+    });
+    return { value: items, masked };
+  }
+  return { value, masked: false };
+}
