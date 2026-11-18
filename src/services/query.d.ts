@@ -65,3 +65,22 @@ export interface RenderOptions {
 export const DEFAULT_QUERY_LIMIT: number;
 export const ENTRY_SUMMARY_FIELDS: readonly string[];
 
+export function normalizeDateRange(input?: { from?: string | null; to?: string | null; date?: string | null }): {
+  from: string | null;
+  to: string | null;
+  date: string | null;
+};
+export function normalizeTitleKeyword(keyword?: string | null): string | null;
+export function normalizeQueryOptions(options?: QueryOptions): NormalizedQueryOptions;
+export function queryEntries(index: { entries: readonly Record<string, unknown>[] }, options?: QueryOptions): QueryResult;
+export function findEntryBySlug(index: { entries: readonly Record<string, unknown>[]; bySlug?: Map<string, unknown> }, slug: string): Record<string, unknown> | null;
+export function renderEntrySummary(entry: Record<string, unknown>, policy?: unknown): {
+  summary: Record<string, unknown>;
+  masked: boolean;
+};
+export function renderEntry(entry: Record<string, unknown>, options?: RenderOptions): EntrySummary;
+export function renderEntrySummaries(index: { entries: readonly Record<string, unknown>[] }, options?: QueryOptions & {
+  policy?: unknown;
+  maxResults?: number;
+}): RenderedEntrySummaryResult;
+export function renderEntryBySlug(index: { entries: readonly Record<string, unknown>[]; bySlug?: Map<string, unknown> }, slug: string, options?: RenderOptions): EntrySummary | null;
