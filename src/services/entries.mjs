@@ -47,3 +47,32 @@ function projectEntry(entry, policy, maxSummaryBytes) {
  * The policy removes internal fields (path, filename, hashes, raw body) and
  * masks registration-related tokens in every exposed text value.
  */
+export function renderEntry(entry, options = {}) {
+  if (!isPlainObject(entry)) {
+    throw new TypeError('Expected an entry object to render');
+  }
+  if (typeof entry.id !== 'string' || entry.id.length === 0) {
+    throw new TypeError('Entry requires a non-empty string "id"');
+  }
+  if (options === null || !isPlainObject(options)) {
+    throw new TypeError('Render options must be an object');
+  }
+  const maxSummaryBytes = options.maxSummaryBytes ?? null;
+  if (maxSummaryBytes !== null && (!Number.isInteger(maxSummaryBytes) || maxSummaryBytes < 1)) {
+    throw new RangeError('Render option "maxSummaryBytes" must be a positive integer');
+  }
+  const policy = resolvePolicy(options.policy);
+  const { summary, masked } = projectEntry(entry, policy, maxSummaryBytes);
+  return {
+    id: summary.id,
+    shortId: summary.shortId,
+    slug: summary.slug,
+    status: summary.status,
+    publishDate: summary.publishDate,
+    title: summary.title,
+    campaign: summary.campaign,
+    brand: summary.brand,
+    tags: summary.tags,
+    masked,
+  };
+}
