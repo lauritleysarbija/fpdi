@@ -76,3 +76,44 @@ export function renderEntry(entry, options = {}) {
     masked,
   };
 }
+
+/**
+ * Query the curated index and render every match as a safe summary.
+ * Exposed metadata facets (brands, campaigns, tags) are computed from the
+ * redacted summaries so sensitive tokens never leak through facet values.
+ */
+export function renderEntrySummaries(index, options = {}) {
+  if (options === null || !isPlainObject(options)) {
+    throw new TypeError('Query options must be an object');
+  }
+  const policy = resolvePolicy(options.policy);
+  const maxResults = options.maxResults ?? 100;
+  if (!Number.isInteger(maxResults) || maxResults < 1 || maxResults > 1000) {
+    throw new RangeError('Option "maxResults" must be an integer between 1 and 1000');
+  }
+  const result = queryEntries(index, { ...options, limit: Math.min(options.limit ?? maxResults, maxResults) });
+  const items = result.items.map((entry) => renderEntry(entry, { policy }));
+  const brands = new Set();
+  const campaigns = new Set();
+  const tags = new Set();
+  for (const item of items) {
+    if (typeof item.brand === 'string') brands.add(item.brand);
+    if (typeof item.campaign === 'string') campaigns.add(item.campaign);
+    if (Array.isArray(item.tags)) {
+      for (const tag of item.tags) {
+        if (typeof tag === 'string') tags.add(tag);
+      }
+    }
+  }
+  return {
+    total: result.total,
+    offset: result.offset,
+    limit: result.limit,
+    items,
+    facets: {
+      brands: [...brands].sort((a, b) => a.localeCompare(b, 'en')).slice(0, policy.summary?.maxBrands ?? 3),
+      campaigns: [...campaigns].sort((a, b) => a.localeCompare(b, 'en')),
+      tags: [...tags].sort((a, b) => a.localeCompare(b, 'en')).slice(0, policy.summary?.maxTags ?? 10),
+    },
+  };
+}
