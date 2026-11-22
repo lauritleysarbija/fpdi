@@ -166,3 +166,37 @@ export function queryEntries(index, options = {}) {
     items: matched.slice(query.offset, query.offset + query.limit),
   };
 }
+
+/**
+ * Look up a single entry by canonical slug. Throws for invalid input; returns null when absent.
+ */
+export function findEntryBySlug(index, slug) {
+  assertIndex(index);
+  const normalized = normalizeExactFilter(slug, 'slug', 96);
+  if (normalized === null) throw new TypeError('Query "slug" must be a non-empty string');
+  if (index.bySlug instanceof Map && index.bySlug.has(normalized)) {
+    return index.bySlug.get(normalized) ?? null;
+  }
+  return index.entries.find((entry) => entry.slug === normalized) ?? null;
+}
+
+/**
+ * Produce a safe, redacted summary of an entry summary for downstream consumers.
+ * Truncates long titles and caps tags according to the configured field policy.
+ */
+export function renderEntrySummary(entry, policy) {
+  const effectivePolicy = assertPolicy(policy);
+  const { summary, masked } = applyFieldPolicy(entry, effectivePolicy);
+  if (typeof summary.title === 'string') {
+    const maxTitleLength = effectivePolicy.summary?.maxTitleLength ?? 120;
+    const safeTitle = maskSensitiveText(summary.title, effectivePolicy);
+    summary.title = safeTitle.length > maxTitleLength
+      ? `${safeTitle.slice(0, maxTitleLength).trimEnd()}…`
+      : safeTitle;
+  }
+  if (Array.isArray(summary.tags)) {
+    const maxTags = effectivePolicy.summary?.maxTags ?? 10;
+    summary.tags = summary.tags.slice(0, maxTags);
+  }
+  return { summary, masked };
+}
