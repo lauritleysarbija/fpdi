@@ -117,3 +117,18 @@ export function renderEntrySummaries(index, options = {}) {
     },
   };
 }
+
+/**
+ * Render a single entry resolved by slug, or null if no entry matches.
+ */
+export function renderEntryBySlug(index, slug, options = {}) {
+  const entry = findEntryBySlug(index, slug);
+  if (entry === null) return null;
+  return renderEntry(entry, options);
+}
+
+export {
+  normalizeQueryOptions,
+  queryEntries,
+  findEntryBySlug,
+};
