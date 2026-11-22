@@ -44,3 +44,41 @@ function makeEntry(overrides = {}) {
     ...overrides,
   };
 }
+
+function makeIndex(entries) {
+  return {
+    entries,
+    byId: new Map(entries.map((entry) => [entry.id, entry])),
+    bySlug: new Map(entries.map((entry) => [entry.slug, entry])),
+  };
+}
+
+test('field policy loads repository config and redacts registration tokens', () => {
+  assert.equal(FIELD_POLICY_PATH, join('config', 'field-policy.json'));
+  const policy = loadFieldPolicy();
+  assert.ok(policy.sensitiveTokens.length > 0);
+  assert.ok(containsSensitiveToken('点击注册即可', policy));
+  assert.equal(containsSensitiveToken('普通历史资料', policy), false);
+  const text = '点击开户 http://88JX.CC 点击进入注册即可 用户注册';
+  const masked = maskSensitiveText(text, policy);
+  assert.equal(containsSensitiveToken(masked, policy), false);
+  assert.ok(masked.includes(policy.mask));
+});
+
+test('field policy drops excluded fields and masks only declared fields', () => {
+  const policy = normalizeFieldPolicy({
+    excludedFields: ['path', 'bodySha256'],
+    maskedFields: ['title', 'tags'],
+    sensitiveTokens: ['注册', '开户'],
+    mask: '[X]',
+  });
+  const entry = makeEntry({ title: '用户注册专线', tags: ['注册-福利', 'curated'] });
+  const { summary, masked } = applyFieldPolicy(entry, policy);
+  assert.equal(masked, true);
+  assert.equal(summary.path, undefined);
+  assert.equal(summary.bodySha256, undefined);
+  assert.equal(summary.title, '用户[X]专线');
+  assert.deepEqual(summary.tags, ['[X]-福利', 'curated']);
+  assert.equal(summary.brand, '金彩汇');
+  assert.equal(entry.title, '用户注册专线', 'source entry must not be mutated');
+});
