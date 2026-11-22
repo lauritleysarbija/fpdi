@@ -43,3 +43,34 @@ export function normalizeDateRange({ from = null, to = null, date = null } = {})
   }
   return { from, to, date };
 }
+
+/**
+ * Validate and normalize a title keyword. Keywords are literal case-insensitive substrings
+ * (Unicode-aware) with a bounded length to prevent pathological queries.
+ */
+export function normalizeTitleKeyword(keyword) {
+  if (keyword === undefined || keyword === null || keyword === '') return null;
+  if (typeof keyword !== 'string') {
+    throw new TypeError('Query "titleKeyword" must be a string');
+  }
+  const trimmed = keyword.trim();
+  if (trimmed.length === 0) return null;
+  if (trimmed.length > 160) {
+    throw new RangeError('Query "titleKeyword" cannot exceed 160 characters');
+  }
+  return trimmed;
+}
+
+function normalizeExactFilter(value, name, maxLength = 96) {
+  if (value === undefined || value === null || value === '') return null;
+  if (typeof value !== 'string') {
+    throw new TypeError(`Query "${name}" must be a string`);
+  }
+  const trimmed = value.trim();
+  if (trimmed.length === 0) return null;
+  if (trimmed.length > maxLength) {
+    throw new RangeError(`Query "${name}" cannot exceed ${maxLength} characters`);
+  }
+  return trimmed;
+}
+
