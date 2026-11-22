@@ -119,3 +119,50 @@ export function normalizeQueryOptions(options = {}) {
   };
 }
 
+function matchesQuery(entry, query) {
+  if (query.status !== null && entry.status !== query.status) return false;
+  if (query.date !== null && entry.publishDate !== query.date) return false;
+  const { from, to } = query.dateRange;
+  const publishDate = entry.publishDate;
+  if (from !== null || to !== null) {
+    if (typeof publishDate !== 'string' || !isCalendarDate(publishDate)) return false;
+    if (from !== null && publishDate < from) return false;
+    if (to !== null && publishDate > to) return false;
+  }
+  if (query.brand !== null && entry.brand !== query.brand) return false;
+  if (query.campaign !== null && entry.campaign !== query.campaign) return false;
+  if (query.titleKeyword !== null) {
+    const haystack = typeof entry.title === 'string'
+      ? entry.title.toLocaleLowerCase('und')
+      : '';
+    if (!haystack.includes(query.titleKeyword.toLocaleLowerCase('und'))) return false;
+  }
+  if (query.tag !== null) {
+    const tags = Array.isArray(entry.tags) ? entry.tags : [];
+    const required = Array.isArray(query.tag) ? query.tag : [query.tag];
+    if (!required.every((needed) => tags.includes(needed))) return false;
+  }
+  return true;
+}
+
+/**
+ * Filter a curated index using validated date, title, brand, campaign, tag and status criteria.
+ * Results are deterministically ordered by publishDate (descending), then slug (ascending).
+ */
+export function queryEntries(index, options = {}) {
+  assertIndex(index);
+  const query = normalizeQueryOptions(options);
+  const matched = index.entries.filter((entry) => matchesQuery(entry, query));
+  matched.sort((a, b) => {
+    const dateA = typeof a.publishDate === 'string' ? a.publishDate : '';
+    const dateB = typeof b.publishDate === 'string' ? b.publishDate : '';
+    if (dateA !== dateB) return dateB.localeCompare(dateA, 'en');
+    return String(a.slug ?? '').localeCompare(String(b.slug ?? ''), 'en');
+  });
+  return {
+    total: matched.length,
+    offset: query.offset,
+    limit: query.limit,
+    items: matched.slice(query.offset, query.offset + query.limit),
+  };
+}
