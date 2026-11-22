@@ -74,3 +74,48 @@ function normalizeExactFilter(value, name, maxLength = 96) {
   return trimmed;
 }
 
+function normalizeTagFilter(tag) {
+  if (tag === undefined || tag === null || tag === '') return null;
+  if (typeof tag === 'string') return normalizeExactFilter(tag, 'tag', 40);
+  if (Array.isArray(tag) && tag.length > 0 && tag.every((item) => typeof item === 'string')) {
+    if (tag.length > 10) throw new RangeError('Query "tag" cannot contain more than 10 values');
+    const normalized = tag.map((item) => normalizeExactFilter(item, 'tag', 40)).filter(Boolean);
+    return normalized.length > 0 ? normalized : null;
+  }
+  throw new TypeError('Query "tag" must be a string or an array of strings');
+}
+
+function normalizeStatusFilter(status) {
+  const value = normalizeExactFilter(status, 'status', 32);
+  if (value === null) return null;
+  if (!['draft', 'published', 'archived', 'quarantined'].includes(value)) {
+    throw new RangeError(`Query "status" must be one of: draft, published, archived, quarantined`);
+  }
+  return value;
+}
+
+export function normalizeQueryOptions(options = {}) {
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('Query options must be an object');
+  }
+  const limit = options.limit === undefined || options.limit === null ? DEFAULT_QUERY_LIMIT : options.limit;
+  const offset = options.offset === undefined || options.offset === null ? 0 : options.offset;
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIMIT) {
+    throw new RangeError(`Query "limit" must be an integer between 1 and ${MAX_LIMIT}`);
+  }
+  if (!Number.isInteger(offset) || offset < 0) {
+    throw new RangeError('Query "offset" must be a non-negative integer');
+  }
+  return {
+    dateRange: normalizeDateRange(options),
+    date: normalizeExactFilter(options.date, 'date', 10),
+    titleKeyword: normalizeTitleKeyword(options.titleKeyword),
+    brand: normalizeExactFilter(options.brand, 'brand', 80),
+    campaign: normalizeExactFilter(options.campaign, 'campaign', 96),
+    tag: normalizeTagFilter(options.tag),
+    status: normalizeStatusFilter(options.status),
+    limit,
+    offset,
+  };
+}
+
