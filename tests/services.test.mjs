@@ -82,3 +82,27 @@ test('field policy drops excluded fields and masks only declared fields', () => 
   assert.equal(summary.brand, '金彩汇');
   assert.equal(entry.title, '用户注册专线', 'source entry must not be mutated');
 });
+
+test('field policy rejects invalid configurations', () => {
+  assert.throws(() => normalizeFieldPolicy(null), TypeError);
+  assert.throws(() => normalizeFieldPolicy({ excludedFields: ['title'], maskedFields: ['title'], mask: '[X]' }), TypeError);
+  assert.throws(() => normalizeFieldPolicy({ mask: '' }), TypeError);
+  assert.throws(() => normalizeFieldPolicy({ mask: '[X]', sensitiveTokens: ['a'.repeat(121)] }), RangeError);
+  assert.throws(() => normalizeFieldPolicy({ mask: '[X]', summary: { maxTags: 0 } }), RangeError);
+  assert.throws(() => maskSensitiveText(42, normalizeFieldPolicy({ mask: '[X]' })), TypeError);
+});
+
+test('query entries by exact date, inclusive range and calendar validity', () => {
+  const index = makeIndex([
+    makeEntry({ slug: 'a', publishDate: '2026-09-20' }),
+    makeEntry({ slug: 'b', publishDate: '2026-09-24' }),
+    makeEntry({ slug: 'c', publishDate: '2026-09-30' }),
+    makeEntry({ slug: 'd', publishDate: null }),
+  ]);
+  assert.equal(queryEntries(index, { date: '2026-09-24' }).items.length, 1);
+  assert.deepEqual(queryEntries(index, { from: '2026-09-20', to: '2026-09-24' }).items.map((e) => e.slug), ['b', 'a']);
+  assert.equal(queryEntries(index, { from: '2026-09-01' }).total, 3);
+  assert.throws(() => normalizeDateRange({ from: '2026-09-30', to: '2026-09-01' }), RangeError);
+  assert.throws(() => normalizeDateRange({ date: '2026-02-30' }), RangeError);
+  assert.throws(() => normalizeDateRange({ date: '2026/09/24' }), RangeError);
+});
