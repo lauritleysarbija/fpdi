@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-03",
+  "encoding": {
+    "stripUtf8Bom": true,
+    "strictUtf8": true,
+    "rejectNullBytes": true,
+    "acceptCrLf": true,
+    "acceptLf": true
+  },
+  "filenames": {
+    "normalizeUnicode": "NFC",
+    "foldFullWidth": true,
+    "stripDiacritics": true,
+    "legacyPunctuation": true,
+    "legacySeparators": [
+      "《", "》", "〈", "〉", "「", "」", "『", "』", "【", "】",
+      "[", "]", "（", "）", "(", ")", "{", "}", "：", ":", "，", ",",
+      "、", "。", "．", ".", "；", ";", "！", "!", "？", "?", "·", "…",
+      "—", "–", "_", "/", "\\", "|", "\"", "'", "`", "~", "#", "$",
+      "%", "^", "&", "*", "+", "=", "<", ">"
+    ],
+    "collapsedWhitespace": true
+  },
+  "cjk": {
+    "normalizationForm": "NFC",
+    "compatibilityVariants": true,
+    "foldFullWidthPunctuation": true,
+    "preserveCjkIdeographs": true
+  },
+  "candidates": {
+    "onDuplicateMatch": "prefer-exact",
+    "deterministicTieBreak": "codePointOrder",
+    "deduplicateSlugs": true
+  },
+  "metadata": {
+    "partialFallback": true,
+    "fallbackFields": ["slug", "publishDate", "title", "source", "campaign", "brand", "tags", "status"],
+    "fallbackSource": "filename",
+    "reportMissingFields": true
+  },
+  "output": {
+    "deterministicOrder": true,
+    "entriesSort": ["publishDate:desc", "slug:asc"],
+    "issuesSort": "codePointOrder",
+    "localeIndependent": true
+  },
+  "dryRun": {
+    "enabled": true,
+    "mutateFiles": false,
+    "reportIssues": true,
+    "reportDiagnostics": true
+  }
+}
