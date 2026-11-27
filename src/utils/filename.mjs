@@ -1,5 +1,5 @@
 import { extname } from 'node:path';
-import { normalizeText, sha256Hex, slugBase } from './text.mjs';
+import { normalizeText, normalizeUnicode, sha256Hex, slugBase, stripUtf8Bom } from './text.mjs';
 
 export const CONTENT_EXTENSION = '.md';
 export const ID_NAMESPACE = 'fpdi:content:v1';
