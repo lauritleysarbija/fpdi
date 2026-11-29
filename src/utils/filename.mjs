@@ -10,7 +10,7 @@ const LEGACY_PREFIX_CHARS = /^[\s\-–—·.,，。:：;；!！?？]+/gu;
 
 /**
  * Split a bare filename into stem and lowercase extension.
- * Rejects path separators so filename text never doubles as a path.
+ * Rejects path separators and control characters, tolerating a leading BOM.
  */
 export function splitFilename(filename) {
   if (typeof filename !== 'string' || filename.length === 0) {
