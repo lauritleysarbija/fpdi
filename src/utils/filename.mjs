@@ -20,8 +20,8 @@ export function splitFilename(filename) {
   if (/[\/\\\0\r\n]/.test(cleaned)) {
     throw new RangeError(`Filename must be a bare file name: ${filename}`);
   }
-  const extension = extname(filename).toLowerCase();
-  const stem = extension ? filename.slice(0, -extension.length) : filename;
+  const extension = extname(cleaned).toLowerCase();
+  const stem = extension ? cleaned.slice(0, -extension.length) : cleaned;
   if (stem.length === 0) {
     throw new RangeError(`Filename has no stem: ${filename}`);
   }
