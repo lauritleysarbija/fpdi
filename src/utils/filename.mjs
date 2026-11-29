@@ -25,7 +25,7 @@ export function splitFilename(filename) {
   if (stem.length === 0) {
     throw new RangeError(`Filename has no stem: ${filename}`);
   }
-  return { filename, stem, extension };
+  return { filename: cleaned, stem, extension };
 }
 
 /**
