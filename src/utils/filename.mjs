@@ -5,6 +5,8 @@ export const CONTENT_EXTENSION = '.md';
 export const ID_NAMESPACE = 'fpdi:content:v1';
 
 const SEPARATOR_CHARS = /[《》〈〉「」『』【】\[\]（）(){}：:，,、。．.；;！!？?·…—–_\/\\|"'`~#$%^&*+=<>]+/gu;
+const LEGACY_TRAILING_CHARS = /[\s\-–—·.,，。:：;；!！?？]+$/gu;
+const LEGACY_PREFIX_CHARS = /^[\s\-–—·.,，。:：;；!！?？]+/gu;
 
 /**
  * Split a bare filename into stem and lowercase extension.
