@@ -16,7 +16,8 @@ export function splitFilename(filename) {
   if (typeof filename !== 'string' || filename.length === 0) {
     throw new TypeError('Filename must be a non-empty string');
   }
-  if (filename.includes('/') || filename.includes('\\') || filename.includes('\0')) {
+  const cleaned = stripUtf8Bom(filename);
+  if (/[\/\\\0\r\n]/.test(cleaned)) {
     throw new RangeError(`Filename must be a bare file name: ${filename}`);
   }
   const extension = extname(filename).toLowerCase();
