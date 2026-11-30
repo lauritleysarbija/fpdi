@@ -19,7 +19,28 @@ export function normalizeUnicode(value) {
   if (typeof value !== 'string') {
     throw new TypeError('Expected a string for text normalization');
   }
-  return value.normalize('NFC');
+  return value.normalize('NFKC').normalize('NFC');
+}
+
+/**
+ * Strip a single leading UTF-8 BOM from raw bytes or text without touching content.
+ */
+export function stripUtf8Bom(raw) {
+  if (Buffer.isBuffer(raw) || raw instanceof Uint8Array) {
+    const buf = Buffer.isBuffer(raw) ? raw : Buffer.from(raw);
+    return buf.subarray(0, 3).equals(UTF8_BOM) ? buf.subarray(3) : buf;
+  }
+  if (typeof raw !== 'string') {
+    throw new TypeError('Expected a Buffer, Uint8Array or string when stripping UTF-8 BOM');
+  }
+  return raw.startsWith('\ufeff') ? raw.slice(1) : raw;
+}
+
+export function hasUtf8Bom(raw) {
+  if (Buffer.isBuffer(raw) || raw instanceof Uint8Array) {
+    return Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength).subarray(0, 3).equals(UTF8_BOM);
+  }
+  return typeof raw === 'string' && raw.startsWith('\ufeff');
 }
 
 /**
