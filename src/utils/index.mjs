@@ -45,3 +45,12 @@ export function loadCompatibilityConfig(rootDir = DEFAULT_ROOT) {
     source: COMPATIBILITY_CONFIG_PATH,
   };
 }
+
+/**
+ * Code-point order comparator that is independent of ICU locale and platform.
+ */
+export function compareCodePoints(a, b) {
+  const left = String(a ?? '');
+  const right = String(b ?? '');
+  return left < right ? -1 : left > right ? 1 : 0;
+}
