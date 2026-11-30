@@ -9,6 +9,7 @@ const FULLWIDTH_OFFSET = 0xfee0;
 const IDEOGRAPHIC_SPACE = 0x3000;
 const COMBINING_MARKS = /\p{M}/gu;
 const NON_ASCII_RE = /[^\x00-\x7f]/;
+export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
 export function normalizeUnicode(value) {
   if (typeof value !== 'string') {
