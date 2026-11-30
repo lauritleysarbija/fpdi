@@ -54,3 +54,12 @@ export function compareCodePoints(a, b) {
   const right = String(b ?? '');
   return left < right ? -1 : left > right ? 1 : 0;
 }
+
+/**
+ * Deterministic comparator for issue strings across platforms.
+ */
+export function compareIssues(a, b) {
+  return compareCodePoints(a, b);
+}
+
+export { DEFAULT_COMPATIBILITY };
