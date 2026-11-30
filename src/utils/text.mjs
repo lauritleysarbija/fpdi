@@ -72,7 +72,7 @@ export function stripDiacritics(value) {
  * Canonical text folding used by both filename normalization and ID generation.
  */
 export function normalizeText(value) {
-  return foldFullWidth(stripDiacritics(value)).replace(/\s+/gu, ' ').trim();
+  return foldFullWidth(stripDiacritics(stripUtf8Bom(value))).replace(/\s+/gu, ' ').trim();
 }
 
 export function hasNonAscii(value) {
