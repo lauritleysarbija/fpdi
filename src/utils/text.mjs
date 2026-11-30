@@ -11,6 +11,10 @@ const COMBINING_MARKS = /\p{M}/gu;
 const NON_ASCII_RE = /[^\x00-\x7f]/;
 export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
+/**
+ * Canonical CJK normalization: NFKC folds compatibility ideographs and fullwidth
+ * forms, while NFC keeps composed ideographs stable across platforms.
+ */
 export function normalizeUnicode(value) {
   if (typeof value !== 'string') {
     throw new TypeError('Expected a string for text normalization');
