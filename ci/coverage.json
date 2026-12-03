@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "description": "Minimum V8 coverage thresholds enforced by ci/coverage-gate.mjs on src/ modules.",
+  "thresholds": {
+    "lines": 75,
+    "functions": 80,
+    "branches": 60
+  },
+  "include": [
+    "src/errors/",
+    "src/ingest/",
+    "src/utils/",
+    "src/models/",
+    "src/content-index/",
+    "src/security/",
+    "src/services/",
+    "src/validation/",
+    "src/layout.mjs",
+    "src/content.mjs"
+  ],
+  "testGlobs": [
+    "tests/unit/*.test.mjs",
+    "tests/integration/*.test.mjs",
+    "tests/*.test.mjs"
+  ]
+}
