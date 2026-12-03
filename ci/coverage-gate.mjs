@@ -91,3 +91,48 @@ let totalFunctions = 0;
 let coveredFunctions = 0;
 let totalBranches = 0;
 let coveredBranches = 0;
+
+for (const [rel, fnMap] of scripts) {
+  const source = readFileSync(join(rootDir, rel), 'utf8');
+  const lines = [];
+  let offset = 0;
+  for (const text of source.split(/\r?\n/)) {
+    lines.push({ start: offset, end: offset + text.length, text: text.trim() });
+    offset += text.length + 1;
+  }
+
+  const executableLines = new Set();
+  const coveredLineSet = new Set();
+  const branchBlocks = new Map();
+
+  for (const fn of fnMap.values()) {
+    const ranges = mergeRanges(fn.ranges);
+    totalFunctions += 1;
+    if (ranges.some((range) => range.count > 0)) coveredFunctions += 1;
+
+    for (let i = 0; i < lines.length; i += 1) {
+      const line = lines[i];
+      if (!line.text || line.text.startsWith('//') || line.text.startsWith('*') || line.text === '*/') continue;
+      if (!ranges.some((range) => line.end > range.startOffset && line.start < range.endOffset)) continue;
+      executableLines.add(i);
+      if (ranges.some((range) => range.count > 0 && line.end > range.startOffset && line.start < range.endOffset)) {
+        coveredLineSet.add(i);
+      }
+    }
+
+    if (fn.isBlockCoverage) {
+      for (const range of ranges) {
+        const key = `${range.startOffset}:${range.endOffset}`;
+        if (!branchBlocks.has(key)) branchBlocks.set(key, false);
+        if (ranges.some((r) => r.count > 0 && r.startOffset <= range.startOffset && r.endOffset >= range.endOffset)) {
+          branchBlocks.set(key, true);
+        }
+      }
+    }
+  }
+
+  totalLines += executableLines.size;
+  coveredLines += coveredLineSet.size;
+  totalBranches += branchBlocks.size;
+  coveredBranches += [...branchBlocks.values()].filter(Boolean).length;
+}
