@@ -1,0 +1,16 @@
+# CI coverage gate: zero-dependency Node.js test suite with V8 coverage thresholds.
+name: coverage
+on: [push, pull_request]
+
+jobs:
+  unit-and-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check layout baseline
+        run: npm run check:layout
+      - name: Run tests with coverage thresholds
+        run: npm run test:coverage
