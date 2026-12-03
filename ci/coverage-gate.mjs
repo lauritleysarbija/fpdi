@@ -25,3 +25,29 @@ if (uniqueFiles.length === 0) {
 }
 
 mkdirSync(coverageDir, { recursive: true });
+const v8Result = spawnSync(process.execPath, ['--test', ...uniqueFiles], {
+  cwd: rootDir,
+  stdio: 'inherit',
+  env: { ...process.env, NODE_V8_COVERAGE: coverageDir },
+});
+if (v8Result.status !== 0) {
+  rmSync(coverageDir, { recursive: true, force: true });
+  process.exit(v8Result.status ?? 1);
+}
+
+/** Union overlapping V8 ranges collected from independent test processes. */
+function mergeRanges(ranges) {
+  const sorted = [...ranges].sort((a, b) => a.startOffset - b.startOffset || a.endOffset - b.endOffset);
+  const merged = [];
+  for (const range of sorted) {
+    const last = merged[merged.length - 1];
+    if (last && range.startOffset <= last.endOffset) {
+      last.endOffset = Math.max(last.endOffset, range.endOffset);
+      last.count += range.count;
+    } else {
+      merged.push({ ...range });
+    }
+  }
+  return merged;
+}
+
