@@ -51,3 +51,43 @@ function mergeRanges(ranges) {
   return merged;
 }
 
+const scripts = new Map();
+for (const name of readdirSync(coverageDir)) {
+  if (!name.endsWith('.json')) continue;
+  let data;
+  try {
+    data = JSON.parse(readFileSync(join(coverageDir, name), 'utf8'));
+  } catch {
+    continue;
+  }
+  for (const entry of data.result ?? []) {
+    if (!entry.url.startsWith('file://')) continue;
+    const rel = relative(rootDir, new URL(entry.url)).replace(/\\/g, '/');
+    if (!rel.startsWith('src/') || !rel.endsWith('.mjs')) continue;
+    if (!config.include.some((prefix) => rel.startsWith(prefix))) continue;
+    if (!scripts.has(rel)) scripts.set(rel, new Map());
+    const fnMap = scripts.get(rel);
+    for (const fn of entry.functions ?? []) {
+      const key = `${fn.functionName}:${fn.ranges[0]?.startOffset ?? 0}:${fn.ranges[0]?.endOffset ?? 0}`;
+      const existing = fnMap.get(key);
+      if (existing) {
+        existing.isBlockCoverage = existing.isBlockCoverage || fn.isBlockCoverage;
+        existing.ranges.push(...fn.ranges);
+      } else {
+        fnMap.set(key, {
+          functionName: fn.functionName,
+          isBlockCoverage: Boolean(fn.isBlockCoverage),
+          ranges: [...fn.ranges],
+        });
+      }
+    }
+  }
+}
+rmSync(coverageDir, { recursive: true, force: true });
+
+let totalLines = 0;
+let coveredLines = 0;
+let totalFunctions = 0;
+let coveredFunctions = 0;
+let totalBranches = 0;
+let coveredBranches = 0;
