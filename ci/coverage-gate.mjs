@@ -136,3 +136,17 @@ for (const [rel, fnMap] of scripts) {
   totalBranches += branchBlocks.size;
   coveredBranches += [...branchBlocks.values()].filter(Boolean).length;
 }
+
+const report = {
+  files: scripts.size,
+  lines: totalLines ? Number(((coveredLines / totalLines) * 100).toFixed(2)) : 0,
+  functions: totalFunctions ? Number(((coveredFunctions / totalFunctions) * 100).toFixed(2)) : 0,
+  branches: totalBranches ? Number(((coveredBranches / totalBranches) * 100).toFixed(2)) : 0,
+};
+console.log('Coverage report:', report);
+for (const [metric, minimum] of Object.entries(config.thresholds)) {
+  if (report[metric] < minimum) {
+    console.error(`Coverage gate failed: ${metric} ${report[metric]}% < ${minimum}%`);
+    process.exitCode = 1;
+  }
+}
