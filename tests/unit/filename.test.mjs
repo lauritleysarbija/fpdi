@@ -45,3 +45,14 @@ test('text helpers normalize Unicode, fullwidth forms, diacritics and whitespace
   assert.throws(() => shortHash('abc', 0), RangeError);
   assert.throws(() => shortHash('abc', 65), RangeError);
 });
+
+test('slugBase enforces length and fallback constraints', () => {
+  assert.deepEqual(slugBase('Hello, World! 2026'), {
+    base: 'hello-world-2026', truncated: false, hasNonAscii: false, tokens: ['hello', 'world', '2026'],
+  });
+  assert.equal(slugBase('金彩汇-用户注册-2026').base, '2026');
+  assert.equal(slugBase('金彩汇').base, 'entry');
+  assert.equal(slugBase('a'.repeat(200), { maxLength: 10 }).base.length, 10);
+  assert.throws(() => slugBase('abc', { maxLength: 2 }), RangeError);
+  assert.throws(() => slugBase('abc', { fallback: '' }), RangeError);
+});
