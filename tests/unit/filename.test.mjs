@@ -87,3 +87,27 @@ test('filename splitting and normalization preserve CJK and reject unsafe names'
   assert.throws(() => normalizeFilenameStem(''), TypeError);
   assert.throws(() => computeContentId(''), TypeError);
 });
+
+test('filename map detects duplicate normalized IDs deterministically', () => {
+  const info = parseContentFilename(LEGACY);
+  const map = buildFilenameMap([
+    { filename: LEGACY, filenameInfo: info },
+    { filename: `﻿${LEGACY}`, filenameInfo: info },
+  ]);
+  assert.equal(map.byFilename.size, 1);
+  assert.equal(map.byId.size, 1);
+  assert.equal(map.byId.get(info.id).filename, LEGACY);
+  assert.equal(map.byId.get(info.id).id, info.id);
+  assert.equal(normalizeFilename(LEGACY).id, info.id);
+  assert.equal(normalizeFilename('notes.txt'), null);
+  assert.throws(() => buildFilenameMap(null), TypeError);
+});
+
+test('compatibility config and deterministic issue ordering work', () => {
+  const config = loadCompatibilityConfig();
+  assert.equal(config.filenames.normalizeUnicode, 'NFC');
+  assert.equal(config.candidates.onDuplicateMatch, 'prefer-exact');
+  assert.equal(compareCodePoints('a', 'b'), -1);
+  assert.equal(compareIssues('docs/content/a.md', 'docs/content/b.md'), -1);
+  assert.equal(compareIssues('a.md: issue', 'a.md: other'), -1);
+});
