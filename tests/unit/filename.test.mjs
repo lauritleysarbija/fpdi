@@ -25,3 +25,23 @@ import {
 } from '../../src/utils/text.mjs';
 import { buildFilenameMap, normalizeFilename } from '../../src/ingest/normalize.mjs';
 import { compareCodePoints, compareIssues, loadCompatibilityConfig } from '../../src/utils/index.mjs';
+
+const LEGACY = '2026今日精选：《金彩汇-用户注册-顺丰家居.md';
+
+test('text helpers normalize Unicode, fullwidth forms, diacritics and whitespace', () => {
+  assert.equal(normalizeUnicode('e\u0301'), 'é');
+  assert.equal(foldFullWidth('ＡＢＣ　：！'), 'ABC :!');
+  assert.equal(stripDiacritics('Crème Brûlée'), 'Creme Brulee');
+  assert.equal(normalizeText('  金彩汇　注册 ：  ABC  '), '金彩汇 注册 : ABC');
+  assert.equal(hasNonAscii('金彩汇'), true);
+  assert.equal(hasNonAscii('ＡＢＣ'), false);
+  assert.deepEqual(asciiTokens('2026 金彩汇 2025'), ['2026', '2025']);
+  assert.equal(stripUtf8Bom(Buffer.concat([UTF8_BOM, Buffer.from('abc')])).toString('utf8'), 'abc');
+  assert.equal(hasUtf8Bom(Buffer.from('abc')), false);
+  assert.equal(hasUtf8Bom(UTF8_BOM), true);
+  assert.equal(sha256Hex(Buffer.from('abc')), sha256Hex('abc'));
+  assert.equal(shortHash('abc', 10), sha256Hex('abc').slice(0, 10));
+  assert.throws(() => normalizeUnicode(42), TypeError);
+  assert.throws(() => shortHash('abc', 0), RangeError);
+  assert.throws(() => shortHash('abc', 65), RangeError);
+});
