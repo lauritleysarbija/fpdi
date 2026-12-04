@@ -56,3 +56,34 @@ test('slugBase enforces length and fallback constraints', () => {
   assert.throws(() => slugBase('abc', { maxLength: 2 }), RangeError);
   assert.throws(() => slugBase('abc', { fallback: '' }), RangeError);
 });
+
+test('filename splitting and normalization preserve CJK and reject unsafe names', () => {
+  assert.equal(CONTENT_EXTENSION, '.md');
+  assert.match(ID_NAMESPACE, /^fpdi:content:/);
+  const parts = splitFilename(LEGACY);
+  assert.equal(parts.extension, '.md');
+  assert.equal(parts.stem, '2026今日精选：《金彩汇-用户注册-顺丰家居');
+  assert.equal(splitFilename('NOTES.MD').stem, 'NOTES');
+  assert.equal(splitFilename('NOTES.MD').extension, '.md');
+
+  const info = parseContentFilename(LEGACY);
+  assert.equal(info.normalizedStem, '2026今日精选 金彩汇-用户注册-顺丰家居');
+  assert.equal(info.hasNonAscii, true);
+  assert.equal(info.id, computeContentId(info.normalizedStem));
+  assert.equal(info.shortId, info.id.slice(0, 12));
+  assert.equal(info.asciiBase, '2026');
+  assert.equal(parseContentFilename(`﻿${LEGACY}`).id, info.id);
+  assert.equal(parseContentFilename(LEGACY).id, info.id);
+
+  assert.equal(isMarkdownFilename('文件.MD'), true);
+  assert.equal(isMarkdownFilename('notes.txt'), false);
+  assert.equal(isMarkdownFilename(''), false);
+  assert.equal(normalizeFilenameStem('ＡＢＣ　：　１２３'), 'ABC 123');
+
+  for (const bad of ['../escape.md', 'a/b.md', 'a\\b.md', 'nul\u0000.md', '.md', 'notes.txt']) {
+    assert.throws(() => parseContentFilename(bad), RangeError, bad);
+  }
+  assert.throws(() => splitFilename('a/b.md'), RangeError);
+  assert.throws(() => normalizeFilenameStem(''), TypeError);
+  assert.throws(() => computeContentId(''), TypeError);
+});
