@@ -31,3 +31,18 @@ function validMetadata(overrides = {}) {
     ...overrides,
   };
 }
+
+test('repository content schema and defaults load and validate', () => {
+  assert.equal(CONTENT_SCHEMA_PATH, join('config', 'content.schema.json'));
+  assert.equal(CONTENT_DEFAULTS_PATH, join('config', 'defaults.json'));
+  const schema = loadContentSchema();
+  assert.equal(schema.type, 'object');
+  assert.equal(schema.additionalProperties, false);
+  assert.equal(schema.required.length, 8);
+  assert.deepEqual(validateFrontMatter(validMetadata(), schema), []);
+
+  const defaults = loadContentDefaults();
+  assert.equal(defaults.frontMatter.lineEnding, 'CRLF');
+  assert.equal(defaults.authoring.bodyMustRemainVerbatim, true);
+  assert.deepEqual(defaults.fields.tags, ['uncategorized']);
+});
