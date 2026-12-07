@@ -46,3 +46,51 @@ test('repository content schema and defaults load and validate', () => {
   assert.equal(defaults.authoring.bodyMustRemainVerbatim, true);
   assert.deepEqual(defaults.fields.tags, ['uncategorized']);
 });
+
+test('validateFrontMatter rejects missing, unexpected, null and empty values', () => {
+  const schema = loadContentSchema();
+  assert.deepEqual(validateFrontMatter(null, schema), ['Front matter must be an object']);
+  assert.deepEqual(validateFrontMatter([], schema), ['Front matter must be an object']);
+
+  const issues = validateFrontMatter({
+    title: 'Only title',
+    source: null,
+    campaign: undefined,
+    extra: 'unknown',
+  }, schema);
+  assert.ok(issues.includes('Missing required field: slug'));
+  assert.ok(issues.includes('Missing required field: publishDate'));
+  assert.ok(issues.includes('Field "source" must not be null or undefined'));
+  assert.ok(issues.includes('Field "campaign" must not be null or undefined'));
+  assert.ok(issues.includes('Unexpected field: extra'));
+});
+
+test('validateFrontMatter enforces patterns, lengths, enums, tags and calendar dates', () => {
+  const schema = loadContentSchema();
+  const issues = validateFrontMatter(validMetadata({
+    slug: 'Bad_Slug',
+    publishDate: '2026-02-30',
+    title: '',
+    source: 's'.repeat(201),
+    campaign: 'X',
+    brand: 'b'.repeat(81),
+    tags: ['ok-tag', 'ok-tag', 'bad tag', 't'.repeat(41)],
+    status: 'published-soon',
+  }), schema);
+  assert.ok(issues.some((issue) => issue.includes('slug')), issues.join('\n'));
+  assert.ok(issues.some((issue) => issue.includes('not a valid calendar date')));
+  assert.ok(issues.some((issue) => issue.includes('Missing required field: title')));
+  assert.ok(issues.some((issue) => issue.includes('source')));
+  assert.ok(issues.some((issue) => issue.includes('campaign')));
+  assert.ok(issues.some((issue) => issue.includes('brand')));
+  assert.ok(issues.some((issue) => issue.includes('duplicate items')));
+  assert.ok(issues.some((issue) => issue.includes('item has invalid characters')));
+  assert.ok(issues.some((issue) => issue.includes('status')));
+  assert.deepEqual(validateFrontMatter({ ...validMetadata(), tags: 'not-an-array' }, schema)
+    .filter((issue) => issue.includes('must be an array')), ['Field "tags" must be an array']);
+  assert.deepEqual(validateFrontMatter({ ...validMetadata(), tags: Array.from({ length: 11 }, (_, i) => `tag-${i}`) }, schema)
+    .filter((issue) => issue.includes('at most')), ['Field "tags" allows at most 10 item(s)']);
+  assert.deepEqual(validateFrontMatter({ ...validMetadata(), tags: [] }, schema)
+    .filter((issue) => issue.includes('at least')), ['Field "tags" needs at least 1 item(s)']);
+  assert.deepEqual(validateFrontMatter(validMetadata({ publishDate: '2024-02-29' }), schema), []);
+});
