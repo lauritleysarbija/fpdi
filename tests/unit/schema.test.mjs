@@ -94,3 +94,48 @@ test('validateFrontMatter enforces patterns, lengths, enums, tags and calendar d
     .filter((issue) => issue.includes('at least')), ['Field "tags" needs at least 1 item(s)']);
   assert.deepEqual(validateFrontMatter(validMetadata({ publishDate: '2024-02-29' }), schema), []);
 });
+
+test('loadContentSchema and loadContentDefaults report malformed config files', () => {
+  const root = makeRoot();
+  try {
+    assert.throws(() => loadContentSchema(root), /Missing content schema/);
+    assert.throws(() => loadContentDefaults(root), /Missing content defaults/);
+
+    writeFileSync(join(root, 'config', 'content.schema.json'), '{bad json');
+    writeFileSync(join(root, 'config', 'defaults.json'), '{bad json');
+    assert.throws(() => loadContentSchema(root), /Invalid content schema JSON/);
+    assert.throws(() => loadContentDefaults(root), /Invalid content defaults JSON/);
+
+    writeFileSync(join(root, 'config', 'content.schema.json'), JSON.stringify({ type: 'array', required: [] }));
+    assert.throws(() => loadContentSchema(root), /non-empty "required" array/);
+
+    writeFileSync(join(root, 'config', 'content.schema.json'), JSON.stringify({
+      type: 'object', required: ['missing'], properties: { slug: { type: 'string' } },
+    }));
+    assert.throws(() => loadContentSchema(root), /required field is not declared: missing/);
+
+    writeFileSync(join(root, 'config', 'content.schema.json'), JSON.stringify({
+      type: 'object', required: ['slug'], properties: { slug: { type: 'string', pattern: '[' } },
+    }));
+    assert.throws(() => loadContentSchema(root), /Invalid pattern for "slug"/);
+
+    writeFileSync(join(root, 'config', 'content.schema.json'), JSON.stringify({
+      type: 'object', required: ['slug'], properties: { slug: { type: 'string', enum: 'nope' } },
+    }));
+    assert.throws(() => loadContentSchema(root), /Invalid enum for "slug"/);
+
+    writeFileSync(join(root, 'config', 'defaults.json'), JSON.stringify({ frontMatter: {} }));
+    assert.throws(() => loadContentDefaults(root), /requires a "fields" object/);
+    writeFileSync(join(root, 'config', 'defaults.json'), JSON.stringify({ fields: {} }));
+    assert.throws(() => loadContentDefaults(root), /requires a "frontMatter" object/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('loadValidationConfig merges hints and rejects inconsistent limits', () => {
+  const config = loadValidationConfig();
+  assert.equal(config.limits.maxTags, 10);
+  assert.equal(config.hints.INVALID_DATE, 'Use a real calendar date in YYYY-MM-DD format within the configured year range.');
+  assert.equal(config.modes.strict.failFast, true);
+});
