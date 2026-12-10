@@ -104,7 +104,6 @@ export function slugBase(value, { maxLength = SLUG_MAX_LENGTH, fallback = 'entry
     base = next;
   }
   if (!base) base = fallback;
-  const full = tokens.join('-') || fallback;
   return {
     base,
     truncated: base !== full,
