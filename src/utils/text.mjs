@@ -106,7 +106,7 @@ export function slugBase(value, { maxLength = SLUG_MAX_LENGTH, fallback = 'entry
   if (!base) base = fallback;
   return {
     base,
-    truncated: base !== full,
+    truncated: tokens.length > 0 && base !== tokens.join('-'),
     hasNonAscii: hasNonAscii(text),
     tokens,
   };
