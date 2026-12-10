@@ -40,8 +40,7 @@ export function normalizeFilenameStem(stem) {
   return folded
     .replace(SEPARATOR_CHARS, ' ')
     .replace(/\s+/gu, ' ')
-    .trim()
-    .toLowerCase();
+    .trim();
 }
 
 /**
